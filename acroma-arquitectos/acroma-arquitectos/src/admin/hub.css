@@ -196,3 +196,18 @@
 .hub-project-form-preview span{font-size:10px;color:#6e7d91}
 @media(max-width:900px){.hub-dashboard-grid{grid-template-columns:1fr 1fr}.hub-dashboard-finance{grid-column:1/-1}}
 @media(max-width:620px){.hub-dashboard-grid{grid-template-columns:1fr}.hub-dashboard-finance{grid-column:auto}.hub-quick-actions{align-items:stretch}.hub-quick-copy{flex-basis:100%;margin-bottom:3px}.hub-quick-actions .hub-btn{flex:1;min-width:calc(50% - 6px)}.hub-finance-chart{gap:7px}.hub-finance-totals strong{font-size:14px}}
+
+
+/* ACROMA 360 · Integrated workspace modal */
+.hub-360-overlay{position:fixed;z-index:10000;inset:0;background:rgba(8,15,27,.72);backdrop-filter:blur(10px);display:grid;grid-template-rows:66px minmax(0,1fr);padding:clamp(8px,2vw,22px);animation:hub360Fade .18s ease}
+.hub-360-modal-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 20px;background:#111b2b;border:1px solid #ffffff18;border-bottom:0;border-radius:18px 18px 0 0;color:#fff}
+.hub-360-modal-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.hub-360-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#e6ce91,#b58d4b);color:#132137;font:800 21px Georgia}
+.hub-360-modal-brand strong{display:block;font:800 11px Manrope,sans-serif;letter-spacing:.13em;color:#f4f6fa}
+.hub-360-modal-brand small{display:block;margin-top:4px;color:#a8b4c5;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(50vw,600px)}
+.hub-360-modal-actions{display:flex;align-items:center;gap:8px;flex:none}
+.hub-360-modal-actions .hub-btn{min-height:36px;border:1px solid #ffffff24;background:#1d2c42;color:#e8edf5;font-size:10px}
+.hub-360-modal-actions .hub-360-close{width:36px;height:36px;padding:0;font-size:20px;border-radius:10px}
+.hub-360-frame{display:block;width:100%;height:100%;min-height:0;border:1px solid #ffffff18;border-top:0;border-radius:0 0 18px 18px;background:#eef1f6}
+@keyframes hub360Fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.hub-360-overlay{padding:0;grid-template-rows:58px minmax(0,1fr)}.hub-360-modal-head{padding:0 12px;border-radius:0}.hub-360-modal-brand small{max-width:42vw}.hub-360-modal-actions .hub-btn:first-child{display:none}.hub-360-frame{border-radius:0}}
