@@ -27,7 +27,7 @@
   <section class="editor" id="editor"></section>
   <aside class="preview">
    <div class="preview-head"><strong>VISTA PREVIA DEL CLIENTE</strong><span class="live">● EN VIVO</span></div>
-   <div class="project-cover"><div><small>ACROMA · ARQUITECTURA</small><h3 id="preview-title">Casa Patio · Proyecto demostrativo</h3></div></div>
+   <div class="project-cover"><div><small>ACROMA · ARQUITECTURA</small><h3 id="preview-title">Casa de muestra · experiencia inmersiva</h3></div></div>
    <div class="viewer-wrap"><div id="viewer" class="viewer"></div><div class="viewer-label">RECORRIDO 360° · MUESTRA</div><div class="viewer-help">Arrastra para mirar alrededor · Pellizca para acercar</div></div>
    <div class="preview-tabs"><button class="active" data-tab="scenes">Ambientes</button><button data-tab="plans">Plantas</button><button data-tab="gallery">Galería</button></div>
    <div class="preview-content" id="preview-content"></div>
@@ -36,11 +36,11 @@
  </section>
  <div class="resource-list"><a href="https://pannellum.org/" target="_blank" rel="noreferrer">Visor 360° gratuito · Pannellum</a><a href="https://polyhaven.com/" target="_blank" rel="noreferrer">Modelos y HDRI CC0 · Poly Haven</a><a href="https://ambientcg.com/" target="_blank" rel="noreferrer">Materiales CC0 · ambientCG</a><a href="https://unsplash.com/license" target="_blank" rel="noreferrer">Fotografías · licencia Unsplash</a></div>
 </main>
-<div class="modal" id="tour-modal"><div class="modal-card"><div class="modal-top"><strong>EXPERIENCIA 360° · MUESTRA</strong><button class="modal-close" id="close-modal">Cerrar ×</button></div><div class="modal-viewer"><div id="big-viewer"></div></div><div class="modal-note">Panorámica de muestra: interior de la Catedral de Laon, Francia. Fotografía 360° de David Iliff (Diliff), Wikimedia Commons, licencia CC BY-SA 3.0. No representa un proyecto de ACROMA.</div></div></div>
+<div class="modal" id="tour-modal"><div class="modal-card"><div class="modal-top"><strong>EXPERIENCIA 360° · MUESTRA</strong><button class="modal-close" id="close-modal">Cerrar ×</button></div><div class="modal-viewer"><div id="big-viewer"></div></div><div class="modal-note">Panorámica de muestra: interior de vivienda, recurso de Poly Haven (Greg Zaal), publicado en Wikimedia Commons bajo licencia CC0 1.0. Se utiliza solo para demostrar el visor; no representa un proyecto de ACROMA.</div></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
 <script>
-const PANORAMA='https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Laon_Cathedral_Interior_360x180%2C_Picardy%2C_France_-_Diliff.jpg/1280px-Laon_Cathedral_Interior_360x180%2C_Picardy%2C_France_-_Diliff.jpg';
+const PANORAMA='https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Small_empty_house_%E2%80%93_Panorama_%28Greg_Zaal_via_Poly_Haven%29.jpg/1280px-Small_empty_house_%E2%80%93_Panorama_%28Greg_Zaal_via_Poly_Haven%29.jpg';
 const IMAGES={
  exterior:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80',
  living:'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80',
@@ -70,8 +70,8 @@ function render(){
  nav();
  if(step===0){
  editor.innerHTML=head('01 · DATOS DEL PROYECTO','Primero, identifica el proyecto.','Estos datos aparecerán en la portada que verá el cliente.')+
- '<div class="form-grid"><div class="field full"><label>NOMBRE DEL PROYECTO</label><input id="project-name" value="Casa Patio · Proyecto demostrativo"></div><div class="field"><label>TIPO DE PROYECTO</label><select><option>Vivienda unifamiliar</option><option>Edificio multifamiliar</option><option>Interiorismo</option><option>Comercial</option></select></div><div class="field"><label>UBICACIÓN</label><input value="Cajamarca, Perú"></div><div class="field full"><label>DESCRIPCIÓN PARA EL CLIENTE</label><textarea>Explora los ambientes, recorre cada nivel y descubre la propuesta arquitectónica.</textarea></div><div class="field full"><label>IMAGEN DE PORTADA</label><label class="upload"><span class="upload-icon">↑</span><strong>Subir imagen de portada</strong><small>JPG o PNG · recomendado 1600 × 900 px</small><input type="file" accept="image/jpeg,image/png" id="cover-upload"></label></div></div>'+
- '<div class="notice" style="margin-top:15px;padding:12px;background:#f7f8fa;border-radius:10px;font-size:11px;color:#78869a">La portada no es una panorámica 360°. Es la imagen que identifica el proyecto en la web y en la ficha del recorrido.</div>'+footer(null,1,'Guardar y continuar →');
+ '<div class="form-grid"><div class="field full"><label>NOMBRE DEL PROYECTO</label><input id="project-name" value="Casa de muestra · experiencia inmersiva"></div><div class="field"><label>TIPO DE PROYECTO</label><select><option>Vivienda unifamiliar</option><option>Edificio multifamiliar</option><option>Interiorismo</option><option>Comercial</option></select></div><div class="field"><label>UBICACIÓN</label><input value="Cajamarca, Perú"></div><div class="field full"><label>DESCRIPCIÓN PARA EL CLIENTE</label><textarea>Explora los ambientes, recorre cada nivel y descubre la propuesta arquitectónica.</textarea></div><div class="field full"><label>IMAGEN DE PORTADA</label><label class="upload"><span class="upload-icon">↑</span><strong>Subir imagen de portada</strong><small>JPG o PNG · recomendado 1600 × 900 px</small><input type="file" accept="image/jpeg,image/png" id="cover-upload"></label></div></div>'+
+ '<div class="notice" style="margin-top:15px;padding:12px;background:#f7f8fa;border-radius:10px;font-size:11px;color:#78869a">La portada identifica el proyecto en la web y en la ficha del recorrido. Es independiente de la panorámica 360°.</div>'+footer(null,1,'Guardar y continuar →');
  bindFooter(null,1,'Guardar y continuar →');
  $('project-name').oninput=e=>$('preview-title').textContent=e.target.value||'Proyecto sin título';
  $('cover-upload').onchange=e=>{const f=e.target.files[0];if(f)$('preview-title').parentElement.parentElement.style.backgroundImage='linear-gradient(120deg,#182a4499,#101c3277),url('+URL.createObjectURL(f)+')'};
@@ -96,7 +96,7 @@ function render(){
  }
  if(step===3){
  editor.innerHTML=head('04 · REVISIÓN FINAL','Así se presentará al cliente.','Revisa los elementos antes de publicar la experiencia en la web de ACROMA.')+
- '<div class="checklist">'+[['Portada y descripción del proyecto','Datos generales'],['Plantas por nivel','2 niveles de muestra'],['Ambientes 360°','3 escenas demostrativas'],['Galería complementaria','Renders y fotografías'],['Conexión entre escenas','Navegación de muestra']].map((x,i)=>'<div style="display:flex;gap:10px;align-items:center;padding:12px;border-radius:11px;background:#f7f8fa;margin:7px 0"><span style="width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#e6f2e9;color:#32754e">✓</span><div><b style="font-size:11px">'+x[0]+'</b><small style="display:block;color:#909baa;font-size:10px;margin-top:3px">'+x[1]+'</small></div></div>').join('')+'</div>'+
+ '<div class="checklist">'+[['Portada y descripción del proyecto','Datos generales'],['Plantas por nivel','2 niveles de muestra'],['Ambientes 360°','1 escena 360° demostrativa'],['Galería complementaria','Renders y fotografías'],['Conexión entre escenas','Navegación de muestra']].map((x,i)=>'<div style="display:flex;gap:10px;align-items:center;padding:12px;border-radius:11px;background:#f7f8fa;margin:7px 0"><span style="width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#e6f2e9;color:#32754e">✓</span><div><b style="font-size:11px">'+x[0]+'</b><small style="display:block;color:#909baa;font-size:10px;margin-top:3px">'+x[1]+'</small></div></div>').join('')+'</div>'+
  '<div class="notice" style="padding:13px;background:#fbf6eb;border-radius:10px;color:#856a37;font-size:11px">Este es un proyecto de demostración. No se publicará ni modificará ningún proyecto real. En el editor de producción, el botón Publicar solo se habilita cuando las imágenes y ubicaciones requeridas estén completas.</div>'+
  '<div class="actions"><button class="btn light" id="back">← Volver a editar</button><button class="btn gold" id="show-preview">Abrir vista del cliente ↗</button></div>';
  $('back').onclick=()=>{step=2;render()};$('show-preview').onclick=()=>openTour();
