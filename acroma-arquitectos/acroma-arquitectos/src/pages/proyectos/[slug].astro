@@ -168,7 +168,7 @@ const path = `/proyectos/${project.slug}`;
     const normalize = (value) => String(value || '').trim().toLowerCase();
     client.from('hub_project_tours').select('slug,title,web_project_slug,hub_projects(title,location)').eq('status','published').then(({data,error}) => {
       if (error) { console.warn('No se pudo consultar la experiencia 360°', error); return; }
-      const clean = (value) => normalize(value).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      const clean = (value) => normalize(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
       const match = (data || []).find((tour) => {
         const linkedTitle = tour.hub_projects?.title || '';
         return tour.web_project_slug === project.slug || normalize(linkedTitle) === normalize(projectTitle) || clean(linkedTitle) === clean(project.title) || clean(tour.slug) === clean(project.slug);
