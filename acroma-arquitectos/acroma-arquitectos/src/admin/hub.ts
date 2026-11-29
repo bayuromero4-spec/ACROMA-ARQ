@@ -69,8 +69,9 @@ function open360Workspace(projectId:string,webSlug=''){
 function renderProjects(){
  const c=document.getElementById('hub-content')!;
  c.replaceChildren(title('Proyectos','Un solo registro por encargo. Separa el seguimiento interno de lo que ya está visible en la web.'));
- const active=state.projects.filter(p=>!['completed','cancelled','paused'].includes(p.status));
  const published=state.publications.filter(p=>p.is_published);
+ const publishedIds=new Set(published.map(p=>p.project_id));
+ const active=state.projects.filter(p=>!['completed','cancelled','paused'].includes(p.status)&&!publishedIds.has(p.id));
  const legacy=state.siteProjects.filter(p=>!published.some(pub=>pub.slug===p.slug));
  const completed=state.projects.filter(p=>p.status==='completed').length;
  const kpis=el('div','hub-kpis');
