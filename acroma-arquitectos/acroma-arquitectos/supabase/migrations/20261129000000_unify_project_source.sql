@@ -66,10 +66,20 @@ set legacy_project_id = p.id,
     migration_needs_review = true
 from public.hub_project_publications pub
 join public.projects p
-  on p.slug = pub.slug and lower(trim(p.title)) = lower(trim(pub.public_title))
+  on p.slug = pub.slug
 where pub.project_id = h.id
   and h.legacy_project_id is null
   and not exists (select 1 from public.hub_projects x where x.legacy_project_id = p.id);
+
+-- Preserve the visibility currently served by the legacy CMS for records
+-- that already had a matching Hub publication. Other Hub publication content
+-- remains authoritative, including the independent show_360 switch.
+update public.hub_project_publications pub
+set is_published = (p.status = 'published'),
+    updated_at = greatest(pub.updated_at, p.updated_at)
+from public.hub_projects h
+join public.projects p on p.id = h.legacy_project_id
+where pub.project_id = h.id;
 
 -- Import legacy CMS projects without deleting or changing their original rows.
 -- CMS visibility is not evidence of the current internal production stage.
