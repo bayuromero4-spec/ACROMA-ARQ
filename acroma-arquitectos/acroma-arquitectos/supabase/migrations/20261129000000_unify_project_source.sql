@@ -17,6 +17,7 @@ alter table public.hub_project_publications add column if not exists public_comp
 alter table public.hub_project_publications add column if not exists public_details jsonb not null default '[]'::jsonb;
 alter table public.hub_project_publications add column if not exists public_services text[] not null default '{}';
 alter table public.hub_project_publications add column if not exists cover_alt text not null default '';
+alter table public.hub_project_publications add column if not exists legacy_publication_synced boolean not null default false;
 
 create table if not exists public.hub_project_publication_images (
   id uuid primary key default gen_random_uuid(),
@@ -76,10 +77,11 @@ where pub.project_id = h.id
 -- remains authoritative, including the independent show_360 switch.
 update public.hub_project_publications pub
 set is_published = (p.status = 'published'),
+    legacy_publication_synced = true,
     updated_at = greatest(pub.updated_at, p.updated_at)
 from public.hub_projects h
 join public.projects p on p.id = h.legacy_project_id
-where pub.project_id = h.id;
+where pub.project_id = h.id and pub.legacy_publication_synced = false;
 
 -- Import legacy CMS projects without deleting or changing their original rows.
 -- CMS visibility is not evidence of the current internal production stage.
@@ -108,7 +110,7 @@ insert into public.hub_project_publications (
   project_id, slug, public_title, public_category, public_location, public_stage,
   excerpt, public_description, cover_url, is_published, show_360, featured,
   public_description_paragraphs, public_completed_on, public_details,
-  public_services, cover_alt, created_at, updated_at
+  public_services, cover_alt, legacy_publication_synced, created_at, updated_at
 )
 select
   h.id,
@@ -129,6 +131,7 @@ select
   coalesce(p.details, '[]'::jsonb),
   coalesce(p.service_slugs, '{}'),
   coalesce(p.main_image_alt, ''),
+  true,
   p.created_at,
   p.updated_at
 from public.projects p
@@ -162,6 +165,8 @@ comment on table public.projects is
   'LEGACY ARCHIVE: canonical project records are in hub_projects; public fields are in hub_project_publications.';
 comment on table public.project_images is
   'LEGACY ARCHIVE: gallery records were copied to hub_project_publication_images.';
+comment on column public.hub_project_publications.legacy_publication_synced is
+  'True after the legacy CMS visibility state has been imported once.';
 comment on column public.hub_projects.migration_needs_review is
   'True for imported legacy projects whose internal production stage must be confirmed by ACROMA.';
 
