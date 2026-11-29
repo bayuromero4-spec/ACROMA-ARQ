@@ -164,9 +164,7 @@ const path = `/proyectos/${project.slug}`;
   const link = document.querySelector('#project-360-link');
   if (section && link && hasSupabase) {
     const client = createClient(SUPABASE_URL, SUPABASE_KEY);
-    const projectTitle = section.dataset.projectTitle;
-    const normalize = (value) => String(value || '').trim().toLowerCase();
-    client.from('hub_project_tours').select('slug,title,web_project_slug,hub_projects(title,location)').eq('status','published').then(({data,error}) => {
+        client.from('hub_project_tours').select('slug,web_project_slug').eq('status','published').then(({data,error}) => {
       if (error) { console.warn('No se pudo consultar la experiencia 360°', error); return; }
       // Vinculación estricta: una ficha solo muestra el recorrido cuyo slug público coincide exactamente.
       // No se usan títulos ni slugs del recorrido como heurística para evitar asociaciones cruzadas.
