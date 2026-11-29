@@ -86,7 +86,7 @@ select
   coalesce(nullif(p.category, ''), 'Portafolio'),
   coalesce(p.location, ''),
   'review', 0, 0, 'PEN',
-  coalesce(array_to_string(p.description, E'\\n\\n'), ''),
+  coalesce(array_to_string(p.description, E'\n\n'), ''),
   p.id, true, p.status, p.created_at, p.updated_at
 from public.projects p
 where not exists (
@@ -109,7 +109,7 @@ select
   coalesce(p.location, ''),
   'completed',
   coalesce(p.excerpt, ''),
-  coalesce(array_to_string(p.description, E'\\n\\n'), ''),
+  coalesce(array_to_string(p.description, E'\n\n'), ''),
   coalesce(p.main_image_url, ''),
   (p.status = 'published'),
   false,
