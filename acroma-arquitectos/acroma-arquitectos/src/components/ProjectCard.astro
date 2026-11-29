@@ -100,6 +100,13 @@ const { project, ratio = 'landscape', eager = false } = Astro.props;
     background: linear-gradient(180deg, #efd99a, #d3b565);
     transition: transform 0.5s var(--ease-out);
   }
+  /* El selector específico evita que .glass > :not(.shine) anule el posicionamiento absoluto. */
+  .project__glass.glass > .project__arrow {
+    position: absolute !important;
+    right: 14px;
+    bottom: 14px;
+    z-index: 3;
+  }
   @media (hover: hover) and (pointer: fine) {
     .project__link:hover .project__media {
       transform: translateY(-6px);
