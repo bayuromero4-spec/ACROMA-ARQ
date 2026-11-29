@@ -1,5 +1,5 @@
 /**
- * Panel /admin — solo edita CONTENIDO (proyectos, servicios, testimonios, negocio, leads, imágenes).
+ * Panel /admin — edita CONTENIDO (servicios, testimonios, negocio, leads e imágenes). Los proyectos se gestionan exclusivamente desde Business Hub.
  * El diseño vive en el código y no se expone aquí. La seguridad real la dan las políticas RLS de Supabase.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -77,25 +77,6 @@ const STATUS_LABEL: Record<string, string> = { published: 'Publicado', draft: 'B
 const categories = ['Vivienda', 'Reforma integral', 'Cocinas y baños', 'Ampliación', 'Multifamiliar', 'Comercial'];
 
 const entities: Record<string, { title: string; table: string; order: [string, boolean]; fields: Field[]; label: (r: Row) => string; meta: (r: Row) => string; thumb?: (r: Row) => string; defaults: Row; singular: string }> = {
-  projects: {
-    title: 'Proyectos', singular: 'proyecto', table: 'projects', order: ['completed_on', false],
-    label: (r) => r.title, meta: (r) => `${r.category} · ${r.location}`, thumb: (r) => r.main_image_url,
-    defaults: { category: 'Vivienda', featured: false, status: 'draft', description: [], details: [], service_slugs: [], completed_on: new Date().toISOString().slice(0, 10) },
-    fields: [
-      { key: 'title', label: 'Título', type: 'text', required: true },
-      { key: 'slug', label: 'Dirección web (slug)', type: 'text', help: 'Se genera solo desde el título. Cambiarla cambia el enlace del proyecto.' },
-      { key: 'excerpt', label: 'Resumen corto', type: 'textarea', help: 'Aparece en las tarjetas y en Google (máx. ~160 caracteres).' },
-      { key: 'description', label: 'Descripción', type: 'paragraphs', help: 'Separa los párrafos con una línea en blanco.' },
-      { key: 'category', label: 'Categoría', type: 'select', options: categories, half: true },
-      { key: 'location', label: 'Ubicación', type: 'text', half: true },
-      { key: 'completed_on', label: 'Fecha de finalización', type: 'date', half: true },
-      { key: 'status', label: 'Estado', type: 'select', options: statusOptions, half: true },
-      { key: 'featured', label: 'Destacado en el inicio', type: 'checkbox' },
-      { key: 'main_image_url', label: 'Imagen principal', type: 'image', altKey: 'main_image_alt' },
-      { key: 'details', label: 'Datos técnicos', type: 'pairs', pairLabels: ['Dato', 'Valor'], pairKeys: ['label', 'value'], help: 'Ej.: Superficie intervenida — 186 m²' },
-      { key: 'service_slugs', label: 'Servicios aplicados', type: 'slugs' },
-    ],
-  },
   services: {
     title: 'Servicios', singular: 'servicio', table: 'services', order: ['sort_order', true],
     label: (r) => r.title, meta: (r) => r.kicker, thumb: (r) => r.image_url,
@@ -125,7 +106,7 @@ const entities: Record<string, { title: string; table: string; order: [string, b
       { key: 'location', label: 'Ciudad', type: 'text', half: true },
       { key: 'rating', label: 'Valoración (1 a 5)', type: 'number', half: true },
       { key: 'quote', label: 'Testimonio', type: 'textarea', required: true },
-      { key: 'project_slug', label: 'Proyecto relacionado', type: 'select', options: async () => [['', '— Ninguno —'], ...(((await sb.from('projects').select('slug,title').order('title')).data ?? []).map((p: Row) => [p.slug, p.title] as [string, string]))] },
+      { key: 'project_slug', label: 'Proyecto relacionado', type: 'select', options: async () => [['', '— Ninguno —'], ...(((await sb.from('hub_project_publications').select('slug,public_title').eq('is_published', true).order('public_title')).data ?? []).map((p: Row) => [p.slug, p.public_title] as [string, string]))] },
       { key: 'sort_order', label: 'Orden', type: 'number', half: true },
       { key: 'status', label: 'Estado', type: 'select', options: statusOptions, half: true },
     ],
@@ -265,52 +246,9 @@ async function buildFields(fields: Field[], data: Row, folder: string): Promise<
   return { el: wrap, read: () => Object.assign({}, ...readers.map((r) => r())) };
 }
 
-/* ---------- galería de proyecto (cambios inmediatos) ---------- */
-async function galleryEditor(projectId: string): Promise<HTMLElement> {
-  const box = h('div', { class: 'field' });
-  const grid = h('div', { class: 'gallery' });
-  const file = h('input', { type: 'file', accept: 'image/*', multiple: true, style: 'display:none' }) as HTMLInputElement;
-  const add = h('button', { type: 'button', class: 'btn btn--ghost btn--sm' }, '+ Añadir fotos') as HTMLButtonElement;
-  add.onclick = () => file.click();
-  const load = async () => {
-    const { data, error } = await sb.from('project_images').select('*').eq('project_id', projectId).order('sort_order');
-    if (error) return toast(errMsg(error), true);
-    const items = data ?? [];
-    grid.replaceChildren(...items.map((it: Row, i: number) => {
-      const alt = h('input', { type: 'text', value: it.alt, placeholder: 'Descripción' }) as HTMLInputElement;
-      alt.onchange = async () => { const r = await sb.from('project_images').update({ alt: alt.value.trim() }).eq('id', it.id); toast(r.error ? errMsg(r.error) : 'Guardado', !!r.error); };
-      const swap = async (j: number) => {
-        const o = items[j]; if (!o) return;
-        await Promise.all([sb.from('project_images').update({ sort_order: o.sort_order }).eq('id', it.id), sb.from('project_images').update({ sort_order: it.sort_order }).eq('id', o.id)]);
-        if (o.sort_order === it.sort_order) await sb.from('project_images').update({ sort_order: it.sort_order + (j > i ? 1 : -1) }).eq('id', it.id);
-        load();
-      };
-      return h('div', { class: 'gal' }, h('img', { src: it.url, alt: it.alt, loading: 'lazy' }), alt,
-        h('div', { class: 'gal__btns' },
-          h('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'aria-label': 'Mover antes', onclick: () => swap(i - 1) }, '←'),
-          h('button', { type: 'button', class: 'btn btn--ghost btn--sm', 'aria-label': 'Mover después', onclick: () => swap(i + 1) }, '→'),
-          h('button', { type: 'button', class: 'btn btn--danger btn--sm', onclick: async () => { if (!confirm('¿Quitar esta foto de la galería?')) return; const r = await sb.from('project_images').delete().eq('id', it.id); if (r.error) toast(errMsg(r.error), true); load(); } }, 'Quitar')));
-    }));
-    grid.dataset.next = String(items.reduce((m: number, x: Row) => Math.max(m, x.sort_order), -1) + 1);
-  };
-  file.onchange = async () => {
-    const files = [...(file.files ?? [])]; if (!files.length) return;
-    add.disabled = true; add.textContent = 'Subiendo…';
-    try {
-      let n = Number(grid.dataset.next ?? 0);
-      for (const f of files) { const url = await uploadImage(f, 'proyectos'); const r = await sb.from('project_images').insert({ project_id: projectId, url, alt: '', sort_order: n++ }); if (r.error) throw r.error; }
-      toast(`${files.length} foto(s) añadida(s)`);
-    } catch (e) { toast(errMsg(e), true); }
-    add.disabled = false; add.textContent = '+ Añadir fotos'; file.value = ''; load();
-  };
-  box.append(h('span', { class: 'lbl' }, 'Galería de fotos'), h('p', { class: 'help' }, 'Los cambios de la galería se guardan al instante. Escribe una descripción breve en cada foto.'), grid, add, file);
-  await load();
-  return box;
-}
-
 /* ---------- pantallas ---------- */
 const main = () => document.getElementById('main')!;
-let current = 'projects';
+let current = 'services';
 
 async function listView(key: string) {
   const ent = entities[key];
@@ -340,18 +278,11 @@ async function editView(key: string, row: Row | null) {
   const ent = entities[key];
   const isNew = !row;
   const data = row ?? { ...ent.defaults };
-  const built = await buildFields(ent.fields, data, key === 'projects' ? 'proyectos' : key);
+  const built = await buildFields(ent.fields, data, key);
   const err = h('p', { class: 'err' });
   const save = h('button', { class: 'btn btn--gold', type: 'button' }, 'Guardar') as HTMLButtonElement;
   const back = h('button', { class: 'btn btn--ghost', type: 'button', onclick: () => listView(key) }, '← Volver');
   const children: HTMLElement[] = [built.el];
-  let gallerySlot: HTMLElement | null = null;
-  if (key === 'projects') {
-    gallerySlot = h('div', { class: 'form' });
-    if (!isNew) gallerySlot.append(await galleryEditor(row!.id));
-    else gallerySlot.append(h('p', { class: 'hint' }, 'Guarda el proyecto para poder añadir la galería de fotos.'));
-    children.push(gallerySlot);
-  }
   const actions = h('div', { class: 'actions' }, save, back);
   if (!isNew) {
     actions.append(h('button', { class: 'btn btn--danger', type: 'button', onclick: async () => {
@@ -507,11 +438,11 @@ async function publishView() {
 let userPermissions = new Set<string>();
 let isRootAdmin = false;
 const sectionPermission: Record<string, string> = {
-  projects: 'projects.manage', services: 'services.manage', posts: 'posts.manage',
+  services: 'services.manage', posts: 'posts.manage',
   testimonials: 'testimonials.manage', siteimages: 'site_images.manage',
   business: 'business.manage', leads: 'leads.read', publish: 'cms.publish',
 };
-const allSections: [string, string][] = [['projects', 'Proyectos'], ['services', 'Servicios'], ['posts', 'Novedades y campañas'], ['testimonials', 'Testimonios'], ['siteimages', 'Imágenes del sitio'], ['business', 'Datos del negocio'], ['leads', 'Consultas'], ['publish', 'Publicar cambios']];
+const allSections: [string, string][] = [['services', 'Servicios'], ['posts', 'Novedades y campañas'], ['testimonials', 'Testimonios'], ['siteimages', 'Imágenes del sitio'], ['business', 'Datos del negocio'], ['leads', 'Consultas'], ['publish', 'Publicar cambios']];
 const getSections = () => allSections.filter(([key]) => isRootAdmin || userPermissions.has(sectionPermission[key]));
 function show(key: string) {
   current = key;
