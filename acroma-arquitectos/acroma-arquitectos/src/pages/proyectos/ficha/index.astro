@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Proyecto ACROMA" description="Conoce los detalles de este proyecto de arquitectura de ACROMA." path="/proyectos/ficha/">
+  <main class="section"><div class="container"><div id="publication-state" class="publication-state"><span class="eyebrow">PORTAFOLIO ACROMA</span><h1>Cargando proyecto…</h1><p>Estamos preparando la ficha pública.</p></div><article id="publication-card" hidden></article></div></main>
+</BaseLayout>
+<style>
+.publication-state,.publication-card{max-width:1120px;margin:34px auto;padding:clamp(22px,4vw,48px);border:1px solid var(--line);border-radius:28px;background:rgba(255,255,255,.82);box-shadow:var(--shadow)}
+.publication-state h1,.publication-card h1{font-size:clamp(2rem,5vw,3.5rem);color:var(--navy);margin:10px 0}.publication-state p,.publication-copy{color:var(--muted);line-height:1.8}
+.publication-cover{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:20px;background:#e8ebef;margin:18px 0 26px}
+.publication-meta{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}.publication-meta span{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:var(--navy);font-size:.82rem;background:#fff}
+.publication-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.publication-actions a{display:inline-flex;align-items:center;justify-content:center;padding:13px 19px;border-radius:999px;background:var(--navy);color:white;text-decoration:none;font-weight:700}.publication-actions a.gold{background:linear-gradient(110deg,#e4cc8d,#c4a15c);color:#15243b}
+@media(max-width:640px){.publication-state,.publication-card{margin:15px auto;padding:18px;border-radius:20px}.publication-cover{aspect-ratio:4/3}.publication-actions{display:grid}.publication-actions a{width:100%}}
+</style>
+<script>
+import { createClient } from '@supabase/supabase-js';
+import { SUPABASE_URL, SUPABASE_KEY, hasSupabase } from '../../../lib/supabase';
+const state=document.getElementById('publication-state'),card=document.getElementById('publication-card');
+const slug=new URLSearchParams(location.search).get('slug');
+const showError=(title,message)=>{if(state){state.replaceChildren();const h=document.createElement('h1');h.textContent=title;const p=document.createElement('p');p.textContent=message;state.append(h,p)}};
+if(!slug)showError('Proyecto no especificado','Vuelve al portafolio y selecciona un proyecto.');
+else if(!hasSupabase)showError('Ficha no disponible','El portafolio no está conectado en este momento.');
+else{
+ const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+ const load=async()=>{
+  const {data:p,error}=await sb.from('hub_project_publications').select('project_id,slug,public_title,public_category,public_location,public_stage,excerpt,public_description,cover_url').eq('slug',slug).eq('is_published',true).maybeSingle();
+  if(error)throw error;if(!p){showError('Proyecto no disponible','Esta ficha no existe o ya no está publicada.');return}
+  const {data:t,error:tourError}=await sb.from('hub_project_tours').select('slug,title,intro').eq('project_id',p.project_id).eq('status','published').maybeSingle();
+  if(tourError)console.warn('No se pudo cargar el recorrido',tourError);
+  const article=document.createElement('div');article.className='publication-card';
+  const eyebrow=document.createElement('p');eyebrow.className='eyebrow';eyebrow.textContent=(p.public_stage==='completed'?'PROYECTO FINALIZADO':p.public_stage==='construction'?'EN CONSTRUCCIÓN':p.public_stage==='development'?'EN DESARROLLO':'EN DISEÑO')+' · '+p.public_category;
+  const h=document.createElement('h1');h.textContent=p.public_title;
+  const meta=document.createElement('div');meta.className='publication-meta';const loc=document.createElement('span');loc.textContent=p.public_location;meta.append(loc);
+  const img=document.createElement('img');img.className='publication-cover';img.src=p.cover_url||'/og-default.jpg';img.alt=p.public_title;
+  const excerpt=document.createElement('p');excerpt.className='publication-copy';excerpt.textContent=p.excerpt;
+  const description=document.createElement('p');description.className='publication-copy';description.textContent=p.public_description||'';
+  const actions=document.createElement('div');actions.className='publication-actions';
+  const contact=document.createElement('a');contact.href='/contacto#formulario';contact.textContent='Consultar este proyecto';actions.append(contact);
+  if(t){const tour=document.createElement('a');tour.className='gold';tour.href='/recorrido/?tour='+encodeURIComponent(t.slug);tour.textContent='Explorar recorrido 360° ↗';actions.append(tour)}
+  article.append(eyebrow,h,meta,img,excerpt,description,actions);card?.replaceChildren(article);if(card)card.hidden=false;if(state)state.hidden=true;
+ };
+ load().catch(e=>{console.warn('Error cargando ficha pública',e);showError('No se pudo cargar el proyecto','Inténtalo nuevamente en unos minutos.')});
+}
+</script>
