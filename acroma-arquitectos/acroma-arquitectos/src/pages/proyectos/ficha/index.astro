@@ -23,7 +23,7 @@ else if(!hasSupabase)showError('Ficha no disponible','El portafolio no está con
 else{
  const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
  const load=async()=>{
-  const {data:p,error}=await sb.from('hub_project_publications').select('project_id,slug,public_title,public_category,public_location,public_stage,excerpt,public_description,cover_url').eq('slug',slug).eq('is_published',true).maybeSingle();
+  const {data:p,error}=await sb.from('hub_project_publications').select('project_id,slug,public_title,public_category,public_location,public_stage,excerpt,public_description,public_description_paragraphs,public_details,cover_url,cover_alt,show_360').eq('slug',slug).eq('is_published',true).maybeSingle();
   if(error)throw error;if(!p){showError('Proyecto no disponible','Esta ficha no existe o ya no está publicada.');return}
   const {data:t,error:tourError}=await sb.from('hub_project_tours').select('slug,title,intro').eq('project_id',p.project_id).eq('status','published').maybeSingle();
   if(tourError)console.warn('No se pudo cargar el recorrido',tourError);
@@ -31,13 +31,13 @@ else{
   const eyebrow=document.createElement('p');eyebrow.className='eyebrow';eyebrow.textContent=(p.public_stage==='completed'?'PROYECTO FINALIZADO':p.public_stage==='construction'?'EN CONSTRUCCIÓN':p.public_stage==='development'?'EN DESARROLLO':'EN DISEÑO')+' · '+p.public_category;
   const h=document.createElement('h1');h.textContent=p.public_title;
   const meta=document.createElement('div');meta.className='publication-meta';const loc=document.createElement('span');loc.textContent=p.public_location;meta.append(loc);
-  const img=document.createElement('img');img.className='publication-cover';img.src=p.cover_url||'/og-default.jpg';img.alt=p.public_title;
+  const img=document.createElement('img');img.className='publication-cover';img.src=p.cover_url||'/og-default.jpg';img.alt=p.cover_alt||p.public_title;
   const excerpt=document.createElement('p');excerpt.className='publication-copy';excerpt.textContent=p.excerpt;
-  const description=document.createElement('p');description.className='publication-copy';description.textContent=p.public_description||'';
+  const description=document.createElement('div');description.className='publication-copy';const paragraphs=Array.isArray(p.public_description_paragraphs)&&p.public_description_paragraphs.length?p.public_description_paragraphs:[p.public_description||''];paragraphs.filter(Boolean).forEach((value:string)=>{const para=document.createElement('p');para.textContent=value;description.append(para)});
   const actions=document.createElement('div');actions.className='publication-actions';
   const contact=document.createElement('a');contact.href='/contacto#formulario';contact.textContent='Consultar este proyecto';actions.append(contact);
-  if(t){const tour=document.createElement('a');tour.className='gold';tour.href='/recorrido/?tour='+encodeURIComponent(t.slug);tour.textContent='Explorar recorrido 360° ↗';actions.append(tour)}
-  article.append(eyebrow,h,meta,img,excerpt,description,actions);card?.replaceChildren(article);if(card)card.hidden=false;if(state)state.hidden=true;
+  if(t&&p.show_360){const tour=document.createElement('a');tour.className='gold';tour.href='/recorrido/?tour='+encodeURIComponent(t.slug);tour.textContent='Explorar recorrido 360° ↗';actions.append(tour)}
+  const details=Array.isArray(p.public_details)?p.public_details:[];const detailList=document.createElement('div');detailList.className='publication-meta';details.forEach((item:any)=>{if(!item?.label||!item?.value)return;const tag=document.createElement('span');tag.textContent=item.label+': '+item.value;detailList.append(tag)});article.append(eyebrow,h,meta,img,excerpt,description);if(detailList.childElementCount)article.append(detailList);article.append(actions);card?.replaceChildren(article);if(card)card.hidden=false;if(state)state.hidden=true;
  };
  load().catch(e=>{console.warn('Error cargando ficha pública',e);showError('No se pudo cargar el proyecto','Inténtalo nuevamente en unos minutos.')});
 }
