@@ -58,6 +58,19 @@ create policy hub_project_publication_images_staff_delete
   on public.hub_project_publication_images for delete to authenticated
   using (private.has_permission('hub.projects.manage'));
 
+-- First attach any already-existing Hub project that has the exact same public slug and title.
+-- This avoids creating duplicate Hub projects when a CMS record was previously linked manually.
+update public.hub_projects h
+set legacy_project_id = p.id,
+    legacy_source_status = p.status,
+    migration_needs_review = true
+from public.hub_project_publications pub
+join public.projects p
+  on p.slug = pub.slug and lower(trim(p.title)) = lower(trim(pub.public_title))
+where pub.project_id = h.id
+  and h.legacy_project_id is null
+  and not exists (select 1 from public.hub_projects x where x.legacy_project_id = p.id);
+
 -- Import legacy CMS projects without deleting or changing their original rows.
 -- CMS visibility is not evidence of the current internal production stage.
 insert into public.hub_projects (
