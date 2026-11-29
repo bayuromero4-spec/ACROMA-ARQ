@@ -173,7 +173,7 @@ function syncPreview(){
  set('preview-project',title);set('preview-location',location);set('preview-floors',String(plans.length));set('preview-scenes',String(scenes.length));set('preview-percent',percent+'%');
  const bar=document.getElementById('preview-bar');if(bar)bar.style.width=percent+'%';
  const visual=document.querySelector('.preview-visual');if(visual&&linked?.main_image_url){visual.style.backgroundImage='linear-gradient(90deg,#101a2ad9,#101a2a66),url('+JSON.stringify(linked.main_image_url)+')';visual.style.backgroundSize='cover';visual.style.backgroundPosition='center'}
- const open=document.getElementById('preview-open');if(open){open.href=tour?.slug?'/recorrido/?tour='+encodeURIComponent(tour.slug):'/recorrido/';open.style.opacity=tour?.slug?'1':'.5'}
+ const open=document.getElementById('preview-open');if(open){open.href=tour?.slug?'/recorrido/?tour='+encodeURIComponent(tour.slug)+'&preview=1':'/recorrido/';open.style.opacity=tour?.slug?'1':'.5'}
 }
 function render(){nav();syncPreview();app.replaceChildren();if(step===0)projectStep();if(step===1)planStep();if(step===2)sceneStep()}
 function head(kicker,title,desc){const w=$('div','panel-head');w.append($('p','eyebrow',kicker),$('h2','',title),$('p','muted',desc));return w}
