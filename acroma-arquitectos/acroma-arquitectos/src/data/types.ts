@@ -79,6 +79,8 @@ export interface Project {
   /** Fecha de finalización, formato ISO (AAAA-MM-DD). */
   date: string;
   featured: boolean;
+  /** Etapa pública independiente del estado interno del Business Hub. */
+  stage?: 'design' | 'development' | 'construction' | 'completed';
   mainImage: SiteImage;
   gallery: SiteImage[];
   /** Datos técnicos opcionales. */

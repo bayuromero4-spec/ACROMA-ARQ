@@ -42,8 +42,8 @@ async function loadFromSupabase(): Promise<Content> {
   const [biz, svc, prj, imgs, tst, pst, sim] = await Promise.all([
     sb.from('business_info').select('*').eq('id', 1).maybeSingle(),
     sb.from('services').select('*').eq('status', 'published').order('sort_order'),
-    sb.from('projects').select('*').eq('status', 'published').order('completed_on', { ascending: false }),
-    sb.from('project_images').select('*').order('sort_order'),
+    sb.from('hub_project_publications').select('project_id,slug,public_title,public_category,public_location,public_stage,excerpt,public_description,public_description_paragraphs,public_completed_on,public_details,public_services,cover_url,cover_alt,featured,updated_at').eq('is_published', true).order('public_completed_on', { ascending: false, nullsFirst: false }),
+    sb.from('hub_project_publication_images').select('project_id,image_url,alt,sort_order').order('sort_order'),
     sb.from('testimonials').select('*').eq('status', 'published').order('sort_order'),
     sb.from('posts').select('*').eq('status', 'published').order('starts_on', { ascending: false }),
     sb.from('site_images').select('*'),
@@ -84,23 +84,26 @@ async function loadFromSupabase(): Promise<Content> {
   const gallery = new Map<string, SiteImage[]>();
   for (const i of imgs.data ?? []) {
     const list = gallery.get(i.project_id) ?? [];
-    list.push(image(i.url, i.alt, 1400, 1000));
+    list.push(image(i.image_url, i.alt, 1400, 1000));
     gallery.set(i.project_id, list);
   }
 
   const projects: Project[] = (prj.data ?? []).map((p) => ({
     slug: p.slug,
-    title: p.title,
-    excerpt: p.excerpt,
-    description: p.description ?? [],
-    category: p.category as ProjectCategory,
-    location: p.location,
-    date: p.completed_on,
-    featured: p.featured,
-    mainImage: image(p.main_image_url, p.main_image_alt, 1600, 1100),
-    gallery: gallery.get(p.id) ?? [],
-    details: p.details ?? [],
-    services: p.service_slugs ?? [],
+    title: p.public_title,
+    excerpt: p.excerpt ?? '',
+    description: p.public_description_paragraphs?.length
+      ? p.public_description_paragraphs
+      : (p.public_description ? [p.public_description] : []),
+    category: p.public_category as ProjectCategory,
+    location: p.public_location ?? '',
+    date: p.public_completed_on ?? p.updated_at?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+    featured: Boolean(p.featured),
+    stage: p.public_stage,
+    mainImage: image(p.cover_url || '/og-default.jpg', p.cover_alt || p.public_title, 1600, 1100),
+    gallery: gallery.get(p.project_id) ?? [],
+    details: p.public_details ?? [],
+    services: p.public_services ?? [],
   }));
 
   const testimonials: Testimonial[] = (tst.data ?? []).map((t) => ({
