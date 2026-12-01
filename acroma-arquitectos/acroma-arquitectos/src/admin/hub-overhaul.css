@@ -332,3 +332,23 @@
 @media(prefers-reduced-motion:reduce){
  .hub-kpi,.hub-card,.hub-project-card-premium,.hub-client-card,.hub-task-card{transition:none!important}
 }
+
+
+/* Mobile: remove the duplicated bottom navigation strip.
+   Navigation remains available through the header hamburger drawer. */
+@media(max-width:720px){
+ .hub-side:not(.open){display:none!important}
+ .hub-side.open{
+  display:flex!important;
+  position:fixed!important;
+  z-index:1100!important;
+  top:12px!important;right:12px!important;bottom:12px!important;left:12px!important;
+  width:min(310px,calc(100vw - 24px))!important;
+  height:auto!important;max-height:none!important;
+  flex-direction:column!important;
+ }
+ .hub-side.open>.hub-nav{display:grid!important}
+ .hub-side.open .hub-nav-group{display:grid!important}
+ .hub-side.open .hub-nav-group button{display:flex!important}
+ .hub-main{padding-bottom:28px!important}
+}
