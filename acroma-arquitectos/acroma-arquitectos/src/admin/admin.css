@@ -315,3 +315,46 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(197,161,94,.55);o
  .lead{padding:14px}
  .lead__tools select{width:100%}
 }
+
+
+/* ACROMA GLASS ADMIN — sistema visual coherente con Business Hub */
+:root{--acroma-glass:rgba(255,255,255,.68);--acroma-glass-border:rgba(255,255,255,.88)}
+html,body{background:
+ radial-gradient(ellipse at 7% 4%,rgba(215,193,151,.2),transparent 34%),
+ radial-gradient(ellipse at 94% 8%,rgba(154,177,207,.2),transparent 35%),
+ linear-gradient(135deg,#f5f6f8 0%,#edf1f6 55%,#f7f5f1 100%)}
+.shell{background:transparent}
+.side{
+ background:linear-gradient(155deg,rgba(15,29,51,.96),rgba(25,45,72,.91));
+ border-right:1px solid rgba(255,255,255,.16);
+ box-shadow:12px 0 42px rgba(22,39,64,.09);
+ backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);
+}
+.side button.nav{border:1px solid transparent}
+.side button.nav:hover{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.09)}
+.side button.nav[aria-current="true"]{border-color:rgba(220,190,129,.3);background:linear-gradient(110deg,rgba(255,255,255,.19),rgba(255,255,255,.055));box-shadow:inset 3px 0 #d7b978,0 8px 24px rgba(0,0,0,.12)}
+.workspace{background:transparent}
+.workspace__topbar{background:rgba(255,255,255,.62);border-bottom:1px solid rgba(255,255,255,.85);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);box-shadow:0 8px 26px rgba(24,42,67,.035)}
+.main:before{color:#a18a60}
+.card,.x-card,.row,.lead,.gal,.x-shortcut{
+ background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(255,255,255,.6));
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 12px 34px rgba(28,45,70,.05),inset 0 1px rgba(255,255,255,.9);
+ backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%);
+}
+.row:hover,.x-shortcut:hover{border-color:rgba(198,165,104,.48);box-shadow:0 16px 38px rgba(28,45,70,.09)}
+.btn--ghost,.x-btn:not(.x-btn--gold){background:rgba(255,255,255,.56);border-color:rgba(255,255,255,.9);backdrop-filter:blur(14px)}
+.btn--gold,.x-btn--gold{background:linear-gradient(135deg,#e1ca99,#c4a05d);border-color:#c4a05d;box-shadow:0 7px 18px rgba(181,143,72,.18)}
+.field input,.field select,.field textarea,input[type='text'],input[type='email'],input[type='password'],input[type='number'],input[type='date'],input[type='url'],select,textarea{background:rgba(255,255,255,.82);border-color:rgba(204,214,226,.85)}
+.login{background:radial-gradient(ellipse at 15% 10%,rgba(224,199,151,.34),transparent 35%),radial-gradient(ellipse at 90% 85%,rgba(128,158,194,.3),transparent 38%),linear-gradient(145deg,#101c32,#203a5b)}
+.login__card{background:rgba(250,251,253,.92);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(26px)}
+#toast{box-shadow:0 14px 36px rgba(16,29,51,.18);border:1px solid rgba(255,255,255,.2)}
+@media(max-width:760px){
+ .side{background:linear-gradient(155deg,rgba(15,29,51,.98),rgba(25,45,72,.97));backdrop-filter:blur(28px)}
+ .side button.nav{flex:0 0 auto;white-space:nowrap}
+ .side__group{overflow-x:auto;flex-wrap:nowrap;max-width:100%;padding-bottom:5px}
+ .side__label{flex:0 0 100%}
+ .workspace__topbar{position:sticky;top:0;z-index:20}
+ .main{padding-top:24px}
+}
+@media(prefers-reduced-motion:reduce){.side button.nav,.row,.x-shortcut,.btn{transition:none!important}}
