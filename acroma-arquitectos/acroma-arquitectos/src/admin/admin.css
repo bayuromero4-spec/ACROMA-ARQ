@@ -358,3 +358,68 @@ html,body{background:
  .main{padding-top:24px}
 }
 @media(prefers-reduced-motion:reduce){.side button.nav,.row,.x-shortcut,.btn{transition:none!important}}
+
+
+/* ACROMA ADMIN — mobile compact layout / prevent horizontal zoom overflow */
+@media(max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ .shell{display:block!important;width:100%;max-width:100%;min-width:0;overflow-x:clip}
+ .workspace{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+ .workspace__topbar{width:100%;min-width:0;padding:10px 16px;min-height:58px;height:auto}
+ .workspace__topbar>div:first-child{min-width:0}
+ .workspace__topbar>div:first-child strong{font-size:12px}
+ .side{
+  position:relative!important;top:auto!important;left:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;display:block!important;padding:14px 14px 12px!important;
+  border-radius:0 0 20px 20px;box-shadow:0 12px 28px rgba(10,24,43,.12)
+ }
+ .side__brand{display:block!important;width:100%;font-size:1rem!important;line-height:1.35;padding:4px 6px 12px!important}
+ .side__brand small{display:block;margin-top:5px;font-size:8px}
+ .side__workspace{display:none!important}
+ .side__group{
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;
+  gap:7px!important;width:100%!important;max-width:100%!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  padding:3px 0 8px!important;margin:3px 0 7px!important;
+  scrollbar-width:none
+ }
+ .side__group::-webkit-scrollbar{display:none}
+ .side__label{display:none!important}
+ .side button.nav{
+  display:inline-flex!important;flex:0 0 auto!important;width:auto!important;
+  min-width:max-content!important;min-height:36px!important;
+  padding:8px 12px!important;border-radius:10px!important;
+  font-size:11px!important;white-space:nowrap!important
+ }
+ .side button.nav:before{display:none!important}
+ .side__foot{
+  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+  align-items:center!important;justify-content:space-between!important;
+  gap:9px!important;width:100%!important;margin:7px 0 0!important;
+  padding:12px 2px 0!important;border-top:1px solid rgba(255,255,255,.13)
+ }
+ .side__profile{min-width:0;max-width:100%;font-size:10px}
+ .side__profile>span:last-child{overflow-wrap:anywhere}
+ .side__foot .btn{width:auto!important;min-width:120px;min-height:38px!important;font-size:11px!important}
+ .main{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  margin:0!important;padding:22px 16px 42px!important;overflow-x:clip
+ }
+ .main:before{font-size:8px!important;letter-spacing:.13em;margin-bottom:14px!important}
+ .top{gap:10px;min-width:0}
+ .top h2,.x-heading h2{font-size:clamp(22px,6vw,29px)!important}
+ .hint{font-size:12px!important;overflow-wrap:anywhere}
+ .x-view,.x-grid,.x-card,.card,.form{min-width:0;max-width:100%}
+ .x-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .x-card{padding:14px!important}
+ .x-stat{font-size:1.55rem!important}
+ .x-table-wrap,.table-wrap{max-width:100%;overflow-x:auto}
+ img,video,canvas,svg{max-width:100%}
+}
+@media(max-width:380px){
+ .main{padding-inline:12px!important}
+ .side{padding-inline:11px!important}
+ .x-grid{grid-template-columns:1fr!important}
+ .side__foot .btn{min-width:100px}
+}
