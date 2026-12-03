@@ -96,3 +96,16 @@ html{color-scheme:dark}
 @media(prefers-reduced-motion:reduce){
   .hub-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* ACROMA · Contract management */
+.hub-contract-list{display:grid;gap:0}
+.hub-contract-row{display:grid;grid-template-columns:minmax(220px,1.4fr) minmax(190px,1fr) auto;align-items:center;gap:18px;padding:18px 2px;border-bottom:1px solid var(--hub-line,rgba(255,255,255,.09))}
+.hub-contract-row:last-child{border-bottom:0}
+.hub-contract-number{display:inline-flex;color:var(--hub-gold,#c9aa68);font-size:11px;font-weight:800;letter-spacing:.12em;margin-bottom:5px}
+.hub-contract-main h3{margin:0 0 5px;font-size:15px;color:var(--hub-text,#f5f7fb)}
+.hub-contract-main p{margin:0;font-size:12px}
+.hub-contract-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.hub-contract-meta>strong{font-size:15px;color:var(--hub-text,#f5f7fb)}
+.hub-contract-meta small{width:100%}
+@media(max-width:760px){.hub-contract-row{grid-template-columns:1fr;gap:12px}.hub-contract-row .hub-actions{display:flex;flex-wrap:wrap}.hub-contract-row .hub-actions .hub-btn{flex:1}}
