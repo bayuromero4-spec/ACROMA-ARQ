@@ -127,3 +127,15 @@ html{color-scheme:dark}
 @media(prefers-reduced-motion:reduce){
  .hub-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+/* Quote builder and printable document controls */
+.hub-quote-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--ac-line,#dfe5ec);color:inherit}
+.hub-quote-line:last-child{border-bottom:0}
+.hub-quote-summary{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;color:inherit}
+.hub-quote-summary strong{font-size:16px;color:var(--ac-gold,#c6a66b)}
+.hub-quote-summary b{font-variant-numeric:tabular-nums}
+.hub-modal .hub-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.hub-modal .hub-field{min-width:0}
+.hub-modal .hub-field:has(textarea){grid-column:1/-1}
+.hub-modal .hub-field textarea{min-height:88px}
+@media(max-width:620px){.hub-modal .hub-form-grid{grid-template-columns:1fr}.hub-quote-summary{align-items:flex-start;flex-direction:column}.hub-quote-line{align-items:flex-start}}
