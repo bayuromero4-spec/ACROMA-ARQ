@@ -1,0 +1,129 @@
+/* ACROMA Business Hub — Premium dark studio system
+   Responsive visual layer; preserves existing views, data flows and Supabase logic. */
+:root{
+  --ac-bg:#080d16;--ac-surface:#111a28;--ac-surface-2:#172333;
+  --ac-line:rgba(205,218,235,.13);--ac-gold:#d6b56f;--ac-gold-hi:#f0d79b;
+  --ac-text:#edf2f8;--ac-muted:#91a0b3;--ac-blue:#68b9df;
+}
+html{color-scheme:dark}
+.hub-body{
+ min-height:100vh;color:var(--ac-text);
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(55,82,116,.25),transparent 34%),
+  radial-gradient(ellipse at 94% 16%,rgba(175,137,69,.12),transparent 28%),
+  linear-gradient(145deg,#080d16 0%,#0c1420 52%,#101725 100%);
+ background-attachment:fixed;
+}
+.hub-shell{background:transparent;grid-template-columns:258px minmax(0,1fr)}
+.hub-side{
+ background:linear-gradient(180deg,rgba(8,14,24,.97),rgba(15,25,39,.96));
+ border-right:1px solid var(--ac-line);box-shadow:14px 0 42px rgba(0,0,0,.22);
+ backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)
+}
+.hub-brand{border-bottom-color:var(--ac-line)}
+.hub-brand-mark{
+ border-radius:13px;background:linear-gradient(145deg,#f0d79b,#b58b45);
+ color:#101827;box-shadow:0 8px 25px rgba(214,181,111,.2)
+}
+.hub-brand strong{color:#fff;letter-spacing:.12em}
+.hub-brand small{color:#aeb9c8}
+.hub-nav-label{color:#74849a}
+.hub-nav button{color:#b9c5d4;border:1px solid transparent;border-radius:10px}
+.hub-nav button:hover{background:rgba(255,255,255,.055);border-color:var(--ac-line);color:#fff}
+.hub-nav button.active{
+ color:#fff;background:linear-gradient(100deg,rgba(214,181,111,.17),rgba(255,255,255,.035));
+ border-color:rgba(214,181,111,.28);box-shadow:inset 3px 0 var(--ac-gold),0 8px 22px #0003
+}
+.hub-nav .ico{color:var(--ac-gold)}
+.hub-side-foot{color:#77879b;border-top-color:var(--ac-line)}
+.hub-main{color:var(--ac-text);padding-top:24px}
+.hub-top{border-bottom:1px solid var(--ac-line);padding-bottom:15px}
+.hub-crumb,.hub-muted,.hub-subtitle{color:var(--ac-muted)}
+.hub-search,.hub-filter,.hub-field input,.hub-field select,.hub-field textarea{
+ color:var(--ac-text)!important;background:rgba(20,31,46,.88)!important;
+ border:1px solid var(--ac-line)!important;box-shadow:inset 0 1px rgba(255,255,255,.025)!important
+}
+.hub-search::placeholder,.hub-field input::placeholder,.hub-field textarea::placeholder{color:#728198}
+.hub-avatar{background:linear-gradient(145deg,#d9bd82,#a77c3e);color:#111a28;border:1px solid #f0d79b}
+.hub-title{color:#f5f7fa}
+.hub-kpi,.hub-card,.hub-panel,.hub-quick-actions,.hub-project-card-premium,.hub-client-card,.hub-task-card{
+ color:var(--ac-text)!important;background:linear-gradient(145deg,rgba(23,35,51,.94),rgba(14,23,36,.94))!important;
+ border:1px solid var(--ac-line)!important;box-shadow:0 15px 38px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)!important;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.hub-kpi{border-radius:17px!important;min-height:136px}
+.hub-kpi-label{color:#91a0b3!important;letter-spacing:.12em}
+.hub-kpi-value{color:#f3f6fa!important}
+.hub-kpi-note{color:#8c9bb0!important}
+.hub-panel h3,.hub-project-stage-title h3,.hub-client-main h3,.hub-calendar-side-head h2{color:#edf2f8!important}
+.hub-panel-head{color:#edf2f8}
+.hub-btn:not(.primary):not(.gold){
+ color:#dce5ef!important;background:#1b293b!important;border-color:var(--ac-line)!important
+}
+.hub-btn.primary{color:#101827!important;background:linear-gradient(135deg,#f0d79b,#c39a53)!important;border-color:#d6b56f!important;box-shadow:0 8px 22px rgba(181,139,69,.18)!important}
+.hub-btn.gold{color:#111a28!important;background:linear-gradient(135deg,#f0d79b,#c39a53)!important}
+.hub-btn:focus-visible,.hub-nav button:focus-visible{outline:2px solid var(--ac-gold);outline-offset:3px}
+.hub-table-wrap{background:#111b29!important;border-color:var(--ac-line)!important}
+.hub-table th{background:#1a293b!important;color:#aebbd0!important;border-bottom:1px solid var(--ac-line)}
+.hub-table td{color:#dce5ef!important;border-bottom:1px solid rgba(205,218,235,.08)}
+.hub-table tbody tr:hover{background:rgba(255,255,255,.035)!important}
+.hub-project-stage-head{border-bottom-color:var(--ac-line)!important}
+.hub-project-stage-count{background:#26364a!important;color:#e3eaf3!important}
+.hub-project-card-premium{border-radius:16px!important;overflow:hidden}
+.hub-project-card-body{color:#e8eef5}
+.hub-project-name{color:#f3f6fa!important}
+.hub-project-client-row{border-color:var(--ac-line)!important}
+.hub-project-client-info,.hub-project-dates,.hub-project-type{color:#9aa9bc!important}
+.hub-project-progress,.hub-project-meta{color:#dce5ef}
+.hub-progress-track{background:#29384a!important}
+.hub-calendar-day{background:#172436!important;color:#dce5ef!important;border-color:var(--ac-line)!important}
+.hub-calendar-day:hover,.hub-calendar-day.selected{background:#26354a!important;border-color:var(--ac-gold)!important}
+.hub-calendar-day.today .hub-day-number{background:var(--ac-gold)!important;color:#111a28!important}
+.hub-calendar-week>div,.hub-day-count{color:#8fa0b5!important}
+.hub-calendar-side,.hub-event-card{background:#152235!important;border-color:var(--ac-line)!important}
+.hub-event-card strong{color:#f0f3f8!important}
+.hub-client-main p,.hub-client-contact>div,.hub-client-foot{color:#aebbd0!important}
+.hub-client-icon{background:#26364a!important;color:var(--ac-gold)!important}
+.hub-client-foot{border-color:var(--ac-line)!important}
+.hub-project-form-preview{background:#172436!important;border-color:var(--ac-line)!important}
+.hub-adminsite-card{background:#172436!important;border-color:var(--ac-line)!important}
+.hub-adminsite-card h3{color:#edf2f8!important}.hub-adminsite-card p{color:#9eacc0!important}
+.hub-adminsite-note{background:rgba(214,181,111,.08)!important;color:#c5cfdb!important;border-color:rgba(214,181,111,.2)!important}
+.hub-modal{background:#121e2d!important;border:1px solid var(--ac-line)!important;color:#edf2f8!important}
+.hub-modal-head h2,.hub-field label{color:#edf2f8!important}
+.hub-modal-backdrop{background:rgba(3,7,13,.82)!important}
+.hub-login{background:radial-gradient(ellipse at 15% 10%,rgba(214,181,111,.18),transparent 35%),linear-gradient(145deg,#080d16,#17283d)!important}
+.hub-login-card{background:#142133!important;border-color:var(--ac-line)!important;color:#edf2f8!important}
+.hub-login-card h1,.hub-login-card h2,.hub-login-card label{color:#f3f6fa!important}
+.hub-empty{color:#9eacc0!important}
+#hub-toast{background:#172436!important;color:#f3f6fa!important;border:1px solid var(--ac-line)!important}
+.hub-status{border:1px solid rgba(255,255,255,.09)}
+.hub-shell ::-webkit-scrollbar{width:7px;height:7px}
+.hub-shell ::-webkit-scrollbar-thumb{background:#40516a;border-radius:20px}
+@media(max-width:1050px){.hub-shell{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:720px){
+ .hub-body{background:linear-gradient(160deg,#080d16,#101a28 70%,#0b121e)}
+ .hub-shell{display:block}
+ .hub-main{padding:14px 12px 100px}
+ .hub-top{margin-bottom:20px;gap:8px}
+ .hub-title-row{align-items:flex-start;flex-direction:column;gap:12px}
+ .hub-title{font-size:25px}
+ .hub-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .hub-kpi{min-height:116px;padding:14px;border-radius:14px!important}
+ .hub-kpi-value{font-size:23px;margin:8px 0 3px}
+ .hub-dashboard-grid{gap:10px}
+ .hub-panel{padding:14px!important;border-radius:14px!important}
+ .hub-project-board{grid-template-columns:repeat(4,minmax(250px,1fr))!important;overflow-x:auto!important;padding:4px 0 18px}
+ .hub-calendar{overflow-x:auto}
+ .hub-calendar-week,.hub-calendar-days{min-width:390px}
+ .hub-calendar-day{min-height:54px}
+ .hub-modal{max-height:88vh;overflow:auto}
+ .hub-nav{display:flex;gap:5px;overflow-x:auto;white-space:nowrap}
+}
+@media(max-width:390px){
+ .hub-main{padding-inline:9px}
+ .hub-kpi{padding:12px}.hub-kpi-value{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hub-shell *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
