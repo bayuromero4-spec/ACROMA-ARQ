@@ -152,13 +152,18 @@ async function sendContractForSignature(contract:Row,client:Row,project:Row){
  const normalized=phone.startsWith('51')?phone:(phone.length===9?'51'+phone:phone);
  if(!/^51\\d{9}$/.test(normalized)){toast('Registra un número peruano válido de 9 dígitos.',true);return;}
  if(!contract.contract_number||!contract.title||!contract.scope){toast('Completa número, título y alcance antes de enviar.',true);return;}
- const snapshot={contract_number:contract.contract_number,title:contract.title,contract_type:contract.contract_type,scope:contract.scope,deliverables:contract.deliverables,payment_terms:contract.payment_terms,amount:contract.amount,currency:'PEN',starts_on:contract.starts_on,ends_on:contract.ends_on,studio_obligations:contract.studio_obligations,client_obligations:contract.client_obligations,additional_terms:contract.additional_terms,client_name:client.full_name,client_document:client.document_number,client_address:client.address,client_city:client.city,project_name:project?.title||contract.title,project_location:project?.location||''};
- const {data:{session}}=await sb.auth.getSession();if(!session){toast('La sesión expiró. Vuelve a iniciar sesión.',true);return;}
- const response=await fetch(url+'/functions/v1/contract-sign',{method:'POST',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'create',origin:window.location.origin,contract:{id:contract.id,client_id:client.id,client_name:client.full_name,client_document:client.document_number,client_phone:normalized,client_email:client.email,snapshot}})});
- const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudo crear el enlace de firma.');
- const wa='https://wa.me/'+normalized+'?text='+encodeURIComponent('Hola '+client.full_name+'. Desde ACROMA te compartimos el contrato '+contract.contract_number+' para revisión y aceptación electrónica: '+result.signing_url);
- window.open(wa,'_blank','noopener,noreferrer');
- toast('Enlace privado creado. Se abrió WhatsApp para compartirlo.');
+ // Abrir la pestaña dentro del gesto del usuario; los navegadores bloquean pop-ups abiertos después de un await.
+ const waWindow=window.open('about:blank','_blank');
+ if(!waWindow){toast('El navegador bloqueó la ventana de WhatsApp. Permite ventanas emergentes para este sitio e inténtalo otra vez.',true);return;}
+ try{
+  const snapshot={contract_number:contract.contract_number,title:contract.title,contract_type:contract.contract_type,scope:contract.scope,deliverables:contract.deliverables,payment_terms:contract.payment_terms,amount:contract.amount,currency:'PEN',starts_on:contract.starts_on,ends_on:contract.ends_on,studio_obligations:contract.studio_obligations,client_obligations:contract.client_obligations,additional_terms:contract.additional_terms,client_name:client.full_name,client_document:client.document_number,client_address:client.address,client_city:client.city,project_name:project?.title||contract.title,project_location:project?.location||''};
+  const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('La sesión expiró. Vuelve a iniciar sesión.');
+  const response=await fetch(url+'/functions/v1/contract-sign',{method:'POST',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'create',origin:window.location.origin,contract:{id:contract.id,client_id:client.id,client_name:client.full_name,client_document:client.document_number,client_phone:normalized,client_email:client.email,snapshot}})});
+  const result=await response.json();if(!response.ok)throw new Error(result.error||'No se pudo crear el enlace de firma.');
+  const wa='https://wa.me/'+normalized+'?text='+encodeURIComponent('Hola '+client.full_name+'. Desde ACROMA te compartimos el contrato '+contract.contract_number+' para revisión y aceptación electrónica: '+result.signing_url);
+  waWindow.location.href=wa;
+  toast('Enlace privado creado. WhatsApp está listo para compartirlo.');
+ }catch(error:any){waWindow.close();toast(error?.message||'No se pudo preparar el envío a firma.',true);}
 }
 function renderContracts(){
  const c=document.getElementById('hub-content')!;
