@@ -148,11 +148,12 @@ async function sendContractForSignature(contract:Row,client:Row,project:Row){
  if(!sb||!state.user){toast('Inicia sesión para enviar contratos.',true);return;}
  if(!client?.id||!client?.phone){toast('El contrato necesita un cliente con teléfono registrado.',true);return;}
  if(contract.status==='signed'){toast('Este contrato ya figura como firmado.',true);return;}
- const phone=String(client.phone).replace(/\\D/g,'');
- const normalized=phone.startsWith('51')?phone:(phone.length===9?'51'+phone:phone);
- if(!/^51\\d{9}$/.test(normalized)){toast('Registra un número peruano válido de 9 dígitos.',true);return;}
+ let digits=String(client.phone).replace(/\D/g,'');
+ if(digits.startsWith('00'))digits=digits.slice(2);
+ if(digits.startsWith('0')&&digits.length===10)digits=digits.slice(1);
+ const normalized=digits.startsWith('51')?digits:(digits.length===9?'51'+digits:digits);
+ if(!/^51\d{9}$/.test(normalized)){toast('El teléfono registrado ('+String(client.phone)+') no tiene un formato móvil peruano válido. Corrígelo en la ficha del cliente.',true);return;}
  if(!contract.contract_number||!contract.title||!contract.scope){toast('Completa número, título y alcance antes de enviar.',true);return;}
- // Abrir la pestaña dentro del gesto del usuario; los navegadores bloquean pop-ups abiertos después de un await.
  const waWindow=window.open('about:blank','_blank');
  if(!waWindow){toast('El navegador bloqueó la ventana de WhatsApp. Permite ventanas emergentes para este sitio e inténtalo otra vez.',true);return;}
  try{
