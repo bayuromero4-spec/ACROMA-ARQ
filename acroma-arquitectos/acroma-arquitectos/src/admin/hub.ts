@@ -226,7 +226,8 @@ function renderContracts(){
    const project=state.projects.find(x=>x.id===r.project_id)||{};
    const item=el('article','hub-contract-row');
    const main=node('div','hub-contract-main',node('span','hub-contract-number',r.contract_number||'ACR-CON'),node('h3','',r.title||'Contrato sin título'),node('p','hub-muted',[client.full_name,project.title].filter(Boolean).join(' · ')||'Cliente o proyecto pendiente'));
-   const meta=node('div','hub-contract-meta',node('strong','',money(r.amount)),statusPill(r.status),node('small','hub-muted','Vigencia: '+date(r.starts_on)+' — '+date(r.ends_on)));\n   if(r.accepted_at)meta.append(node('small','hub-status green','Aceptado: '+new Date(r.accepted_at).toLocaleString('es-PE')));
+   const meta=node('div','hub-contract-meta',node('strong','',money(r.amount)),statusPill(r.status),node('small','hub-muted','Vigencia: '+date(r.starts_on)+' — '+date(r.ends_on)));
+   if(r.accepted_at)meta.append(node('small','hub-status green','Aceptado: '+new Date(r.accepted_at).toLocaleString('es-PE')));
    const actions=el('div','hub-actions');
    actions.append(button('Vista previa / PDF',()=>{try{openContractDocument(r,client,project)}catch(err:any){toast(err.message||'No se pudo abrir el documento.',true);}},'hub-btn primary'));
    if(!['signed','completed','cancelled'].includes(r.status)) actions.append(button('Enviar a firma',()=>sendContractForSignature(r,client,project),'hub-btn'));
