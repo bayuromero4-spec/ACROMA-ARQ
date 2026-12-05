@@ -181,7 +181,7 @@ function renderSales(){const c=document.getElementById('hub-content')!;c.replace
 function renderQuotes(){const c=document.getElementById('hub-content')!;renderQuoteBuilder(c,state.quotes,state.clients,state.serviceOptions,sb,async()=>{await loadData();renderQuotes();toast('Cotización guardada correctamente.');},button);}
 async function sendContractForSignature(contract:Row,client:Row,project:Row){
  if(!sb||!state.user){toast('Inicia sesión para enviar contratos.',true);return;}
- if(!client?.id||!client?.phone){toast('El contrato necesita un cliente con teléfono registrado.',true);return;}
+ if(!client?.id){toast('El contrato necesita un cliente registrado.',true);return;}
  if(contract.status==='signed'){toast('Este contrato ya figura como firmado.',true);return;}
  let digits=String(client.phone).replace(/\D/g,'');
  if(digits.startsWith('00'))digits=digits.slice(2);
