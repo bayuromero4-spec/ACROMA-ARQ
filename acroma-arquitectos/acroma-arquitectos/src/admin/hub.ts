@@ -140,6 +140,15 @@ function renderProjects(){
    actions.append(button(tour?'Gestionar recorrido 360°':'Implementar recorrido 360°',()=>open360Workspace(p.id),'hub-btn'));
    if(tour?.status==='published')actions.append(button('Ver recorrido ↗',()=>window.open('/recorrido/?tour='+encodeURIComponent(tour.slug),'_blank','noopener,noreferrer'),'hub-btn'));
    if(mode==='published'&&pub?.slug)actions.append(button('Ver ficha web ↗',()=>window.open('/proyectos/ficha/?slug='+encodeURIComponent(pub.slug),'_blank','noopener,noreferrer'),'hub-btn'));
+   if(mode==='design')actions.append(button('Eliminar proyecto',async()=>{
+    if(!window.confirm('¿Eliminar el proyecto "'+p.title+'"? Se conservará cualquier registro que no esté vinculado.'))return;
+    const linked=[['tareas',state.tasks.filter(x=>x.project_id===p.id).length],['contratos',state.contracts.filter(x=>x.project_id===p.id).length],['cotizaciones',state.quotes.filter(x=>x.project_id===p.id).length],['eventos',state.events.filter(x=>x.project_id===p.id).length],['movimientos financieros',state.transactions.filter(x=>x.project_id===p.id).length]];
+    const used=linked.filter(x=>x[1]>0);
+    if(used.length){toast('No se puede eliminar: hay registros vinculados ('+used.map(x=>x[1]+' '+x[0]).join(', ')+'). Reasígnalos o elimínalos primero.',true);return;}
+    if(state.publications.some(x=>x.project_id===p.id)||state.tours.some(x=>x.project_id===p.id)){toast('Este proyecto tiene una publicación o recorrido 360°. Retíralos primero desde su módulo.',true);return;}
+    const {error}=await sb!.from('hub_projects').delete().eq('id',p.id);if(error){toast('No se pudo eliminar el proyecto: '+error.message,true);return;}
+    await loadData();renderProjects();toast('Proyecto eliminado.');
+   },'hub-btn danger'));
    body.append(actions);card.append(cover,body);return card;
   };
   if(currentTab==='design'){
