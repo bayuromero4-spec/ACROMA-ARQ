@@ -7,7 +7,7 @@ import { SUPABASE_URL, SUPABASE_KEY, hasSupabase } from '../../lib/supabase';
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#101c32">
-<title>Revisión y firma | ACROMA Arquitectos</title>
+<title>Aceptación de contrato | ACROMA</title>
 <style>
 :root{color-scheme:light;--navy:#14243d;--gold:#b99b5b;--ink:#263244;--muted:#687386;--line:#dce2eb}
 *{box-sizing:border-box}body{margin:0;background:#f2f4f7;color:var(--ink);font:15px/1.55 Arial,sans-serif}
@@ -31,17 +31,11 @@ footer{text-align:center;color:#8a93a2;font-size:12px;padding:24px}
 <header><div class="brand">ACROMA <small>ARQUITECTOS · FIRMA ELECTRÓNICA</small></div></header>
 <main>
 <section class="card" id="document-card"><p class="muted">DOCUMENTO PARA REVISIÓN</p><h1 id="doc-title">Cargando contrato…</h1><p class="muted" id="doc-number"></p><div id="document-body"></div></section>
-<section class="card no-print" id="sign-card" hidden>
-<h1>Aceptación del contrato</h1><p class="muted">Verifica el contrato. Recibirás un código en el correo electrónico registrado. Si necesitas ayuda, puedes contactar manualmente a ACROMA por WhatsApp.</p>
-<div class="notice">La firma dibujada y la verificación OTP constituyen un mecanismo de aceptación electrónica. No equivalen por sí solas a una firma digital certificada bajo la IOFE.</div>
-<div id="otp-step">
-<h2>1. Verificación de identidad</h2><button id="send-otp" class="gold">Solicitar código por correo</button><p class="otp-help">El código se enviará al correo registrado: <strong id="masked-email">verificando…</strong>. Tiene una vigencia de 5 minutos. Si no tienes acceso a ese correo, no podrás completar la firma; contacta manualmente a ACROMA para actualizarlo.</p><p class="step-status" id="otp-status">Solicita el código por correo para habilitar la confirmación.</p><p class="step-status">¿Necesitas ayuda? Responde al mensaje de WhatsApp con el que recibiste este enlace. ACROMA podrá asistirte manualmente y actualizar tu correo. La firma seguirá requiriendo verificación por correo.</p>
-<label for="otp">Código de 6 dígitos</label><input id="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
-<h2>2. Firma del cliente</h2><p class="muted">Dibuja tu firma dentro del recuadro usando el dedo o el mouse.</p><canvas id="signature"></canvas><div class="actions"><button type="button" id="clear-sign" style="background:#687386">Limpiar firma</button></div>
-<label class="check"><input type="checkbox" id="accepted"><span>He leído el contrato completo, comprendo sus condiciones y manifiesto mi aceptación expresa del documento mostrado.</span></label>
-<button id="sign" class="gold">Confirmar y firmar contrato</button>
-</div>
-<div id="message" role="status"></div>
+<section class="card no-print" id="accept-card" hidden>
+<h1>Aceptación del contrato</h1><p class="muted">Revisa el documento completo. Si estás de acuerdo, marca la casilla y confirma. No necesitas crear una cuenta ni ingresar códigos.</p>
+<div class="notice">Al confirmar, tu aceptación quedará registrada en ACROMA junto con la fecha y hora y la huella digital del contrato.</div>
+<label class="check"><input type="checkbox" id="accepted"><span><b>He leído y acepto íntegramente las condiciones de este contrato.</b><br>Declaro que mi aceptación es voluntaria y corresponde al documento mostrado.</span></label>
+<button id="accept" class="gold" disabled>Aceptar contrato</button><div id="message" role="status"></div>
 </section>
 <section class="card" id="receipt" hidden><h1>Constancia de aceptación</h1><p>El sistema registró la aceptación electrónica de este contrato.</p><div id="receipt-data"></div><div class="actions no-print"><button class="gold" onclick="window.print()">Imprimir / Guardar constancia PDF</button></div></section>
 </main>
@@ -49,38 +43,16 @@ footer{text-align:center;color:#8a93a2;font-size:12px;padding:24px}
 <script type="module">
 const base=document.body.dataset.sbUrl;const key=document.body.dataset.sbKey;
 const endpoint=base+'/functions/v1/contract-sign';const token=new URLSearchParams(location.search).get('token');
-const $=id=>document.getElementById(id);let contract=null,signatureData='',drawing=false,hasInk=false,otpReady=false;
+const $=id=>document.getElementById(id);let contract=null;
 function message(text,error=false){$('message').style.display='block';$('message').className=error?'error':'';$('message').textContent=text}
 async function call(action,extra={}){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':key},body:JSON.stringify({action,token,...extra})});const d=await r.json();if(!r.ok)throw new Error(d.error||'No se pudo completar la solicitud.');return d}
 function addSection(parent,title,text){const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=text||'No especificado';parent.append(h,p)}
 function money(v){return new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(Number(v||0))}
 function date(v){if(!v)return 'Por definir';const d=new Date(v+'T12:00:00');return Number.isNaN(d.getTime())?v:d.toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'})}
-function render(d){
- contract=d.contract;otpReady=d.status==='otp_sent';$('masked-email').textContent=d.masked_email||'correo registrado';$('sign').disabled=!otpReady;$('otp-status').textContent=otpReady?'Ya se solicitó un código. Ingresa el código recibido para continuar.':'Primero solicita el código por correo.';const x=contract;$('doc-title').textContent=x.title||'Contrato de servicios profesionales';$('doc-number').textContent='Código '+(x.contract_number||'—');
- const body=$('document-body');body.replaceChildren();
- const meta=document.createElement('div');meta.className='meta';
- for(const [label,value] of [['CLIENTE',x.client_name],['DNI / RUC',x.client_document],['PROYECTO',x.project_name],['UBICACIÓN',x.project_location],['INICIO',date(x.starts_on)],['TÉRMINO',date(x.ends_on)]]){const cell=document.createElement('div');const b=document.createElement('b');b.textContent=label;const span=document.createElement('span');span.textContent=value||'—';cell.append(b,span);meta.append(cell)}
- body.append(meta);const amount=document.createElement('div');amount.className='amount';const label=document.createElement('span');label.textContent='HONORARIOS ACORDADOS';const val=document.createElement('strong');val.textContent=money(x.amount);amount.append(label,val);body.append(amount);
- addSection(body,'PRIMERA. OBJETO DEL CONTRATO',x.project_name||x.title);
- addSection(body,'SEGUNDA. ALCANCE DEL SERVICIO',x.scope);
- addSection(body,'TERCERA. ENTREGABLES',x.deliverables);
- addSection(body,'CUARTA. PLAZO DE EJECUCIÓN','Desde '+date(x.starts_on)+' hasta '+date(x.ends_on));
- addSection(body,'QUINTA. HONORARIOS Y FORMA DE PAGO',money(x.amount)+' · '+(x.payment_terms||'Según acuerdo entre las partes.'));
- addSection(body,'SEXTA. OBLIGACIONES DE ACROMA',x.studio_obligations);
- addSection(body,'SÉPTIMA. OBLIGACIONES DEL CLIENTE',x.client_obligations);
- addSection(body,'OCTAVA. CONDICIONES ADICIONALES',x.additional_terms);
- $('sign-card').hidden=d.status==='signed';if(d.status==='signed'){ $('receipt').hidden=false;$('receipt-data').textContent='Este contrato ya registra una aceptación anterior.';}
-}
-const canvas=$('signature'),ctx=canvas.getContext('2d');
-function resize(){const rect=canvas.getBoundingClientRect(),ratio=window.devicePixelRatio||1;canvas.width=rect.width*ratio;canvas.height=rect.height*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#14243d'}
-function pos(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-canvas.addEventListener('pointerdown',e=>{drawing=true;hasInk=true;canvas.setPointerCapture(e.pointerId);const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
-canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
-for(const ev of ['pointerup','pointercancel','pointerleave'])canvas.addEventListener(ev,()=>drawing=false);
-$('clear-sign').onclick=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasInk=false};
-$('send-otp').onclick=async()=>{try{$('send-otp').disabled=true;$('otp-status').textContent='Solicitando código…';const result=await call('send_otp',{channel:'email'});otpReady=true;$('sign').disabled=false;$('otp-status').textContent='Código enviado. Revisa tu correo electrónico y la carpeta de spam; vence en 5 minutos.';message(result.message||'Código enviado por correo electrónico.');}catch(e){$('otp-status').textContent='No se pudo enviar el código. Verifica tu correo con ACROMA o inténtalo nuevamente.';message(e.message,true)}finally{$('send-otp').disabled=false}};
-$('otp').addEventListener('input',()=>{$('otp').value=$('otp').value.replace(/\D/g,'').slice(0,6)});
-$('sign').onclick=async()=>{try{if(!otpReady)throw new Error('Primero solicita el código de verificación por WhatsApp.');if(!$('accepted').checked)throw new Error('Debes marcar tu aceptación expresa.');if(!hasInk)throw new Error('Dibuja tu firma antes de continuar.');if(!$('otp').value.match(/^\d{6}$/))throw new Error('Ingresa el código de seis dígitos.');$('sign').disabled=true;signatureData=canvas.toDataURL('image/png');const result=await call('sign',{otp:$('otp').value,signature:signatureData,accepted:true});$('sign-card').hidden=true;$('receipt').hidden=false;const p=$('receipt-data');p.replaceChildren();for(const [k,v] of [['Contrato',contract.contract_number],['Cliente',contract.client_name],['Fecha y hora',new Date(result.signed_at).toLocaleString('es-PE')],['Huella SHA-256 del documento',result.document_sha256],['Huella de aceptación',result.signed_document_sha256]]){const line=document.createElement('p');const b=document.createElement('b');b.textContent=k+': ';line.append(b,document.createTextNode(v||''));p.append(line)}const img=document.createElement('img');img.src=signatureData;img.alt='Firma registrada';img.style.cssText='max-width:320px;max-height:120px;border-bottom:1px solid #9aa4b2';p.append(img);message('Contrato aceptado correctamente.');}catch(e){message(e.message,true);$('sign').disabled=false}};
-(async()=>{try{if(!base||!key||!token)throw new Error('El enlace está incompleto o no disponible.');const d=await call('view');render(d);resize();}catch(e){$('doc-title').textContent='No se pudo abrir el contrato';$('document-body').textContent=e.message;$('sign-card').hidden=true}})();
+function receipt(d){$('accept-card').hidden=true;$('receipt').hidden=false;const box=$('receipt-data');box.replaceChildren();for(const [k,v] of [['Contrato',contract.contract_number],['Cliente',contract.client_name],['Estado','Aceptado'],['Fecha y hora',d.accepted_at?new Date(d.accepted_at).toLocaleString('es-PE'):'Registrado'],['Huella SHA-256 del contrato',d.document_sha256],['Huella de aceptación',d.signed_document_sha256]]){const p=document.createElement('p'),b=document.createElement('b');b.textContent=k+': ';p.append(b,document.createTextNode(v||''));if(k.includes('Huella'))p.style.overflowWrap='anywhere';box.append(p)}if(d.already_accepted){const n=document.createElement('p');n.textContent='Este contrato ya había sido aceptado anteriormente.';box.append(n)}}
+function render(d){contract=d.contract;const x=contract;$('doc-title').textContent=x.title||'Contrato de servicios profesionales';$('doc-number').textContent='Código '+(x.contract_number||'—');const body=$('document-body');body.replaceChildren();const meta=document.createElement('div');meta.className='meta';for(const [k,v] of [['CLIENTE',x.client_name],['DNI / RUC',x.client_document],['PROYECTO',x.project_name],['UBICACIÓN',x.project_location],['INICIO',date(x.starts_on)],['TÉRMINO',date(x.ends_on)]]){const c=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=k;s.textContent=v||'—';c.append(b,s);meta.append(c)}body.append(meta);const amount=document.createElement('div');amount.className='amount';const l=document.createElement('span'),v=document.createElement('strong');l.textContent='HONORARIOS ACORDADOS';v.textContent=money(x.amount);amount.append(l,v);body.append(amount);addSection(body,'PRIMERA. OBJETO DEL CONTRATO',x.project_name||x.title);addSection(body,'SEGUNDA. ALCANCE DEL SERVICIO',x.scope);addSection(body,'TERCERA. ENTREGABLES',x.deliverables);addSection(body,'CUARTA. PLAZO DE EJECUCIÓN','Desde '+date(x.starts_on)+' hasta '+date(x.ends_on));addSection(body,'QUINTA. HONORARIOS Y FORMA DE PAGO',money(x.amount)+' · '+(x.payment_terms||'Según acuerdo entre las partes.'));addSection(body,'SEXTA. OBLIGACIONES DE ACROMA',x.studio_obligations);addSection(body,'SÉPTIMA. OBLIGACIONES DEL CLIENTE',x.client_obligations);addSection(body,'OCTAVA. CONDICIONES ADICIONALES',x.additional_terms);if(d.status==='signed')receipt({accepted_at:d.accepted_at,document_sha256:d.document_sha256,signed_document_sha256:d.signed_document_sha256,already_accepted:true});else $('accept-card').hidden=false}
+$('accepted').addEventListener('change',e=>{$('accept').disabled=!e.target.checked});
+$('accept').onclick=async()=>{try{if(!$('accepted').checked)throw new Error('Marca la casilla para confirmar que aceptas el contrato.');$('accept').disabled=true;$('accept').textContent='Registrando aceptación…';const d=await call('accept',{accepted:true});receipt(d)}catch(e){message(e.message,true);$('accept').disabled=!$('accepted').checked;$('accept').textContent='Aceptar contrato'}};
+(async()=>{try{if(!base||!key||!token)throw new Error('El enlace está incompleto o no disponible.');render(await call('view'))}catch(e){$('doc-title').textContent='No se pudo abrir el contrato';$('document-body').textContent=e.message}})();
 </script>
 </body></html>
