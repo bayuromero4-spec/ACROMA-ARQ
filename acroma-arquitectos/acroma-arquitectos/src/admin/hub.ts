@@ -10,7 +10,7 @@ const key = document.body.dataset.sbKey || '';
 const sb: SupabaseClient | null = url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 const state = { view: 'dashboard', user: null as any, permissions: new Set<string>(), clients: [] as Row[], projects: [] as Row[], tasks: [] as Row[], transactions: [] as Row[], opportunities: [] as Row[], quotes: [] as Row[], contracts: [] as Row[], events: [] as Row[], templates: [] as Row[], recurringPayments: [] as Row[], messages: [] as Row[], leads: [] as Row[], posts: [] as Row[], serviceOptions: [] as Row[], tours: [] as Row[], publications: [] as Row[], siteProjects: [] as Row[], loadErrors: [] as string[] };
 const nav = [
- {label:'GENERAL',items:[['dashboard','▦','Dashboard'],['inbox','◉','Bandeja de entrada'],['clients','♙','CRM / Clientes'],['sales','↗','Seguimiento comercial']]},
+ {label:'GENERAL',items:[['dashboard','▦','Dashboard'],['clients','♙','CRM / Clientes'],['sales','↗','Seguimiento comercial']]},
  {label:'OPERACIONES',items:[['projects','⌂','Proyectos'],['tasks','☷','Tareas'],['templates','▤','Plantillas de tareas'],['agenda','▦','Agenda']]},
  {label:'COMERCIAL',items:[['quotes','▤','Cotizaciones'],['contracts','▣','Contratos']]},
  {label:'FINANZAS',items:[['finance','◈','Ingresos y egresos'],['recurring','◷','Pagos fijos']] },
