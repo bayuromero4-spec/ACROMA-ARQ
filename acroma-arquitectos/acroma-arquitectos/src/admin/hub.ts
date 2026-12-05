@@ -231,7 +231,7 @@ function renderContracts(){
    const meta=node('div','hub-contract-meta',node('strong','',money(r.amount)),statusPill(r.status),node('small','hub-muted','Vigencia: '+date(r.starts_on)+' — '+date(r.ends_on)));
    if(r.accepted_at)meta.append(node('small','hub-status green','Aceptado: '+new Date(r.accepted_at).toLocaleString('es-PE')));
    const actions=el('div','hub-actions');
-   actions.append(button('Vista previa / PDF',()=>{try{openContractDocument(r,client,project)}catch(err:any){toast(err.message||'No se pudo abrir el documento.',true);}},'hub-btn primary'));
+   actions.append(button('Vista previa / PDF',async()=>{try{const {data:signings,error}=await sb!.functions.invoke('contract-sign',{body:{action:'list_statuses'}});if(error||!signings?.success)throw new Error(error?.message||signings?.error||'No se pudo consultar la constancia.');const latest=(signings.items||[]).find((x:Row)=>x.contract_id===r.id&&x.status==='signed');const fresh=latest?{...r,status:'signed',signature_status:'electronically_signed',accepted_at:latest.signed_at,acceptance_hash:latest.signed_document_sha256,document_sha256:latest.document_sha256,consent_text:latest.consent_text}:r;openContractDocument(fresh,client,project);}catch(err:any){toast(err.message||'No se pudo abrir el documento.',true);}},'hub-btn primary'));
    if(!['signed','completed','cancelled'].includes(r.status)) actions.append(button('Enviar a firma',()=>sendContractForSignature(r,client,project),'hub-btn'));
    actions.append(button('Editar',()=>openForm('contract',r),'hub-btn'));
    actions.append(button('🗑 Eliminar',async()=>{
