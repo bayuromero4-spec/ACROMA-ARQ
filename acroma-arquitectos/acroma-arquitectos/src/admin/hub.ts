@@ -188,6 +188,15 @@ function renderContracts(){
    actions.append(button('Vista previa / PDF',()=>{try{openContractDocument(r,client,project)}catch(err:any){toast(err.message||'No se pudo abrir el documento.',true);}},'hub-btn primary'));
    if(!['signed','completed','cancelled'].includes(r.status)) actions.append(button('Enviar a firma',()=>sendContractForSignature(r,client,project),'hub-btn'));
    actions.append(button('Editar',()=>openForm('contract',r),'hub-btn'));
+   actions.append(button('Eliminar',async()=>{
+    if(!window.confirm('¿Eliminar el contrato '+(r.contract_number||'seleccionado')+'? Esta acción no se puede deshacer.'))return;
+    const {count,error:checkError}=await sb!.from('hub_contract_signing').select('id',{count:'exact',head:true}).eq('contract_id',r.id);
+    if(checkError){toast('No se pudo comprobar el historial de firma: '+checkError.message,true);return;}
+    if((count||0)>0){toast('Este contrato ya tiene un proceso o historial de firma. No se elimina para conservar la trazabilidad; puedes cambiar su estado a cancelado.',true);return;}
+    const {error}=await sb!.from('hub_contracts').delete().eq('id',r.id);
+    if(error){toast('No se pudo eliminar el contrato: '+error.message,true);return;}
+    await loadData();renderContracts();toast('Contrato eliminado.');
+   },'hub-btn danger'));
    item.append(main,meta,actions);list.append(item);
  });
  c.append(kpis,toolbar,list);
