@@ -8,7 +8,7 @@ const toastEl = document.getElementById('hub-toast')!;
 const url = document.body.dataset.sbUrl || '';
 const key = document.body.dataset.sbKey || '';
 const sb: SupabaseClient | null = url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
-const state = { view: 'dashboard', user: null as any, permissions: new Set<string>(), clients: [] as Row[], projects: [] as Row[], tasks: [] as Row[], transactions: [] as Row[], opportunities: [] as Row[], quotes: [] as Row[], contracts: [] as Row[], events: [] as Row[], templates: [] as Row[], recurringPayments: [] as Row[], messages: [] as Row[], leads: [] as Row[], posts: [] as Row[], serviceOptions: [] as Row[], tours: [] as Row[], publications: [] as Row[], siteProjects: [] as Row[], loadErrors: [] as string[] };
+const state = { view: 'dashboard', user: null as any, permissions: new Set<string>(), clients: [] as Row[], projects: [] as Row[], tasks: [] as Row[], transactions: [] as Row[], opportunities: [] as Row[], quotes: [] as Row[], contracts: [] as Row[], events: [] as Row[], templates: [] as Row[], recurringPayments: [] as Row[], messages: [] as Row[], leads: [] as Row[], posts: [] as Row[], serviceOptions: [] as Row[], tours: [] as Row[], publications: [] as Row[], milestones: [] as Row[], projectActivity: [] as Row[], siteProjects: [] as Row[], loadErrors: [] as string[] };
 const nav = [
  {label:'GENERAL',items:[['dashboard','▦','Dashboard'],['clients','♙','CRM / Clientes'],['sales','↗','Seguimiento comercial']]},
  {label:'OPERACIONES',items:[['projects','⌂','Proyectos'],['tasks','☷','Tareas'],['templates','▤','Plantillas de tareas'],['agenda','▦','Agenda']]},
@@ -42,7 +42,7 @@ function table(headers:string[], rows:Row[], render:(r:Row)=>string[], editKind?
  row.append(td);}body.append(row);});table.append(body);return table;}
 function statusPill(value:string){return node('span','hub-status '+statusClass(value),statusLabel(value));}
 async function queryTable(name:string, columns='*', order='created_at', ascending=false){const {data,error}=await sb!.from(name).select(columns).order(order,{ascending}).limit(1000);if(error)throw error;return data||[];}
-async function loadData(){const jobs=[['hub_clients','*','created_at'],['hub_projects','*','created_at'],['hub_tasks','*','created_at'],['hub_transactions','*','transaction_date'],['hub_opportunities','*','created_at'],['hub_quotes','*','created_at'],['hub_contracts','*','created_at'],['hub_events','*','starts_at'],['hub_task_templates','*','created_at'],['hub_recurring_payments','*','next_due_on'],['hub_whatsapp_messages','*','created_at'],['posts','*','created_at'],['leads','*','created_at'],['services','slug,title','sort_order'],['hub_project_tours','*','created_at'],['hub_project_publications','*','updated_at']];state.loadErrors=[];const values=await Promise.all(jobs.map(async([t,c,o])=>{try{return await queryTable(t,c,o,false)}catch(error:any){state.loadErrors.push(t+': '+(error?.message||'Error desconocido'));return []}}));[state.clients,state.projects,state.tasks,state.transactions,state.opportunities,state.quotes,state.contracts,state.events,state.templates,state.recurringPayments,state.messages,state.posts,state.leads,state.serviceOptions,state.tours,state.publications]=values;state.siteProjects=[];
+async function loadData(){const jobs=[['hub_clients','*','created_at'],['hub_projects','*','created_at'],['hub_tasks','*','created_at'],['hub_transactions','*','transaction_date'],['hub_opportunities','*','created_at'],['hub_quotes','*','created_at'],['hub_contracts','*','created_at'],['hub_events','*','starts_at'],['hub_task_templates','*','created_at'],['hub_recurring_payments','*','next_due_on'],['hub_whatsapp_messages','*','created_at'],['posts','*','created_at'],['leads','*','created_at'],['services','slug,title','sort_order'],['hub_project_tours','*','created_at'],['hub_project_publications','*','updated_at'],['hub_project_milestones','*','due_on'],['hub_project_activity','*','created_at']];state.loadErrors=[];const values=await Promise.all(jobs.map(async([t,c,o])=>{try{return await queryTable(t,c,o,false)}catch(error:any){state.loadErrors.push(t+': '+(error?.message||'Error desconocido'));return []}}));[state.clients,state.projects,state.tasks,state.transactions,state.opportunities,state.quotes,state.contracts,state.events,state.templates,state.recurringPayments,state.messages,state.posts,state.leads,state.serviceOptions,state.tours,state.publications,state.milestones,state.projectActivity]=values;state.siteProjects=[];
  try{
   const {data:signings,error}=await sb!.functions.invoke('contract-sign',{body:{action:'list_statuses'}});
   if(error)throw error;
@@ -190,8 +190,9 @@ function renderProjects(){
  c.replaceChildren(title('Proyectos','Un solo registro por encargo. Separa el seguimiento interno de lo que ya está visible en la web.'));
  const published=state.publications.filter(p=>p.is_published);
  const publishedIds=new Set(published.map(p=>p.project_id));
- const active=state.projects.filter(p=>!['completed','cancelled','paused'].includes(p.status)&&!publishedIds.has(p.id));
- const internal=state.projects.filter(p=>!publishedIds.has(p.id));
+ const active=state.projects.filter(p=>!p.is_archived&&!['completed','cancelled','paused'].includes(p.status)&&!publishedIds.has(p.id));
+ const internal=state.projects.filter(p=>!p.is_archived&&!publishedIds.has(p.id));
+ const archived=state.projects.filter(p=>p.is_archived);
  const legacy=state.siteProjects.filter(p=>!published.some(pub=>pub.slug===p.slug));
  const completed=state.projects.filter(p=>p.status==='completed').length;
  const kpis=el('div','hub-kpis');
@@ -201,7 +202,8 @@ function renderProjects(){
  const tabs=el('div','hub-project-tabs');
  const tabDesign=button('En diseño y gestión · '+internal.length,()=>{currentTab='design';draw()},'hub-project-tab active');
  const tabPublished=button('Publicados en la web · '+(published.length+legacy.length),()=>{currentTab='published';draw()},'hub-project-tab');
- tabs.append(tabDesign,tabPublished);
+ const tabArchived=button('Archivados · '+archived.length,()=>{currentTab='archived';draw()},'hub-project-tab');
+ tabs.append(tabDesign,tabPublished,tabArchived);
  const toolbar=el('div','hub-toolbar');
  const search=el('input','hub-filter') as HTMLInputElement;search.placeholder='⌕  Buscar proyecto, cliente o ubicación';
  const filter=el('select','hub-filter') as HTMLSelectElement;
@@ -210,8 +212,8 @@ function renderProjects(){
  c.append(tabs,toolbar);
  const board=el('div','hub-project-board');
  const draw=()=>{
-  tabDesign.classList.toggle('active',currentTab==='design');tabPublished.classList.toggle('active',currentTab==='published');
-  filter.hidden=currentTab==='published';board.replaceChildren();
+  tabDesign.classList.toggle('active',currentTab==='design');tabPublished.classList.toggle('active',currentTab==='published');tabArchived.classList.toggle('active',currentTab==='archived');
+  filter.hidden=currentTab!=='design';board.replaceChildren();
   const q=search.value.trim().toLowerCase();
   const matches=(p:Row)=>[p.title,p.project_code,p.location,p.service_line,state.clients.find(x=>x.id===p.client_id)?.full_name].join(' ').toLowerCase().includes(q);
   const makeHubCard=(p:Row,mode:'design'|'published')=>{
@@ -233,24 +235,25 @@ function renderProjects(){
    }
    const actions=el('div','hub-project-card-actions');
    actions.append(button(mode==='published'?'Editar ficha web':'Editar proyecto',()=>openForm('project',p),'hub-btn primary'));
+   actions.append(button('Abrir expediente',()=>openProjectDossier(p),'hub-btn'));
    actions.append(button(tour?'Gestionar recorrido 360°':'Implementar recorrido 360°',()=>open360Workspace(p.id),'hub-btn'));
    if(tour?.status==='published')actions.append(button('Ver recorrido ↗',()=>window.open('/recorrido/?tour='+encodeURIComponent(tour.slug),'_blank','noopener,noreferrer'),'hub-btn'));
    if(mode==='published'&&pub?.slug)actions.append(button('Ver ficha web ↗',()=>window.open('/proyectos/ficha/?slug='+encodeURIComponent(pub.slug),'_blank','noopener,noreferrer'),'hub-btn'));
-   if(mode==='design')actions.append(button('🗑 Eliminar proyecto',async()=>{
-    if(!window.confirm('¿Eliminar el proyecto "'+p.title+'"? Se conservará cualquier registro que no esté vinculado.'))return;
-    const linked=[['tareas',state.tasks.filter(x=>x.project_id===p.id).length],['contratos',state.contracts.filter(x=>x.project_id===p.id).length],['cotizaciones',state.quotes.filter(x=>x.project_id===p.id).length],['eventos',state.events.filter(x=>x.project_id===p.id).length],['movimientos financieros',state.transactions.filter(x=>x.project_id===p.id).length]];
-    const used=linked.filter(x=>x[1]>0);
-    if(used.length){toast('No se puede eliminar: hay registros vinculados ('+used.map(x=>x[1]+' '+x[0]).join(', ')+'). Reasígnalos o elimínalos primero.',true);return;}
-    if(state.publications.some(x=>x.project_id===p.id)||state.tours.some(x=>x.project_id===p.id)){toast('Este proyecto tiene una publicación o recorrido 360°. Retíralos primero desde su módulo.',true);return;}
-    const {error}=await sb!.from('hub_projects').delete().eq('id',p.id);if(error){toast('No se pudo eliminar el proyecto: '+error.message,true);return;}
-    await loadData();renderProjects();toast('Proyecto eliminado.');
-   },'hub-btn danger'));
+   if(mode==='design')actions.append(button('Archivar proyecto',async()=>{
+    if(!window.confirm('¿Archivar "'+p.title+'"? Se conservarán sus tareas, contratos, cotizaciones, movimientos, documentos y publicaciones.'))return;
+    const {error}=await sb!.from('hub_projects').update({is_archived:true,updated_at:new Date().toISOString()}).eq('id',p.id);
+    if(error){toast('No se pudo archivar: '+error.message,true);return;}
+    await sb!.from('hub_project_activity').insert({project_id:p.id,activity_type:'archive',title:'Proyecto archivado',details:'El proyecto fue trasladado al archivo.',actor_id:state.user.id});
+    await loadData();renderProjects();toast('Proyecto archivado; sus registros se conservaron.');
+   },'hub-btn'));
    body.append(actions);card.append(cover,body);return card;
   };
   if(currentTab==='design'){
    const groups=[['Planificación','planning',internal.filter(p=>p.status==='planning')],['Diseño y revisión','design',internal.filter(p=>['design','review','documentation'].includes(p.status))],['Obra y construcción','construction',internal.filter(p=>p.status==='construction')],['Próximos a entrega','delivery',internal.filter(p=>p.status==='delivery')],['Finalizados · sin publicar','completed',internal.filter(p=>p.status==='completed')],['Pausados','paused',internal.filter(p=>p.status==='paused')],['Cancelados','cancelled',internal.filter(p=>p.status==='cancelled')]] as [string,string,Row[]][];
    groups.forEach(([label,key,items])=>{const rows=items.filter(p=>(!filter.value||(filter.value.startsWith('family:')&&p.project_family===filter.value.slice(7))||(filter.value.startsWith('service:')&&p.service_line===filter.value.slice(8)))&&matches(p));const section=node('section','hub-project-column stage-'+key,node('div','hub-project-stage-head',node('div','hub-project-stage-title',node('span','hub-stage-indicator '+key),node('h3','',label)),node('span','hub-project-stage-count',String(rows.length))));if(!rows.length)section.append(node('div','hub-project-empty',node('strong','',q?'Sin coincidencias':'Sin proyectos en esta etapa'),node('small','',q?'Prueba otra búsqueda':'Los encargos nuevos aparecerán aquí.')));rows.forEach(p=>section.append(makeHubCard(p,'design')));board.append(section)});
    if(!internal.length)board.append(node('div','hub-empty','No hay proyectos internos pendientes de publicación. Crea un proyecto para iniciar su seguimiento.'));
+  }else if(currentTab==='archived'){
+   const grid=el('div','hub-published-project-grid');archived.filter(matches).forEach(p=>{const card=makeHubCard(p,'design');card.append(button('Restaurar proyecto',async()=>{const {error}=await sb!.from('hub_projects').update({is_archived:false,updated_at:new Date().toISOString()}).eq('id',p.id);if(error){toast('No se pudo restaurar: '+error.message,true);return;}await sb!.from('hub_project_activity').insert({project_id:p.id,activity_type:'restore',title:'Proyecto restaurado',details:'El proyecto volvió a la gestión activa.',actor_id:state.user.id});await loadData();renderProjects();toast('Proyecto restaurado.');},'hub-btn primary'));grid.append(card)});if(!grid.childElementCount)grid.append(el('div','hub-empty','No hay proyectos archivados.'));board.append(grid);
   }else{
    const own=published.map(pub=>({pub,project:state.projects.find(p=>p.id===pub.project_id)})).filter(x=>x.project&&matches(x.project!));
    const grid=el('div','hub-published-project-grid');
@@ -261,6 +264,47 @@ function renderProjects(){
   }
  };
  search.oninput=draw;filter.onchange=draw;draw();c.append(board);
+}
+async function openProjectDossier(project:Row){
+ const overlay=el('div','hub-modal-backdrop'),modal=el('div','hub-modal');
+ const close=()=>overlay.remove();
+ modal.append(node('div','hub-modal-head',el('h2','','Expediente integral · '+project.title),button('×',close,'hub-btn')));
+ const client=state.clients.find(x=>x.id===project.client_id);
+ const relatedTasks=state.tasks.filter(x=>x.project_id===project.id);
+ const relatedContracts=state.contracts.filter(x=>x.project_id===project.id);
+ const relatedQuotes=state.quotes.filter(x=>x.opportunity_id===project.opportunity_id||x.client_id===project.client_id);
+ const transactions=state.transactions.filter(x=>x.project_id===project.id);
+ const actual=transactions.filter(x=>x.payment_status==='paid').reduce((sum,x)=>sum+(x.transaction_type==='income'?Number(x.amount):-Number(x.amount)),0);
+ const spent=transactions.filter(x=>x.transaction_type==='expense'&&x.payment_status==='paid').reduce((sum,x)=>sum+Number(x.amount),0);
+ const info=node('section','hub-card hub-panel',node('div','hub-panel-head',node('h3','','Resumen del encargo'),statusPill(project.status)));
+ const metrics=el('div','hub-kpis');metrics.append(kpi('AVANCE',Number(project.progress||0)+'%','Progreso registrado'),kpi('PRESUPUESTO',money(Number(project.budget||0)),'Presupuesto aprobado'),kpi('EGRESOS PAGADOS',money(spent),'Movimientos vinculados'),kpi('SALDO FINANCIERO',money(actual),'Ingresos menos egresos'));info.append(metrics);
+ info.append(node('p','hub-muted',(client?.full_name||'Cliente sin asignar')+' · '+(project.service_line||'Servicio por definir')+' · '+(project.location||'Ubicación pendiente')));
+ info.append(node('p','hub-muted','Inicio: '+date(project.starts_on)+' · Entrega: '+date(project.due_on)+' · Responsable ID: '+(project.manager_id||'Sin asignar')));
+ if(project.description)info.append(node('p','','Alcance: '+project.description));
+ const docs=node('section','hub-card hub-panel',node('div','hub-panel-head',node('h3','','Documentación y recursos')));
+ const docActions=el('div','hub-actions');
+ if(project.drive_url)docActions.append(button('Abrir carpeta de Drive ↗',()=>window.open(project.drive_url,'_blank','noopener,noreferrer'),'hub-btn primary'));
+ if(project.image_url)docActions.append(button('Ver imagen de proyecto ↗',()=>window.open(project.image_url,'_blank','noopener,noreferrer'),'hub-btn'));
+ if(!project.drive_url&&!project.image_url)docs.append(node('p','hub-muted','Aún no se ha vinculado una carpeta de Drive ni una imagen de portada.'));
+ docs.append(docActions);
+ const milestonePanel=node('section','hub-card hub-panel',node('div','hub-panel-head',node('h3','','Cronograma e hitos'),node('span','hub-muted','Fechas clave del proyecto')));
+ const milestoneForm=el('form','hub-form-grid');
+ const mTitle=field('Nombre del hito','milestone_title','text',true);const mDate=field('Fecha prevista','milestone_due','date');const mDesc=field('Detalle','milestone_description','text');
+ const addMilestone=button('Añadir hito',()=>milestoneForm.requestSubmit(),'hub-btn primary');milestoneForm.append(mTitle,mDate,mDesc,addMilestone);milestoneForm.onsubmit=async e=>{e.preventDefault();const titleValue=(mTitle.querySelector('input') as HTMLInputElement).value.trim();if(!titleValue)return;const due=(mDate.querySelector('input') as HTMLInputElement).value||null;const details=(mDesc.querySelector('input') as HTMLInputElement).value.trim();const {error}=await sb!.from('hub_project_milestones').insert({project_id:project.id,title:titleValue,due_on:due,description:details,created_by:state.user.id});if(error){toast('No se pudo crear el hito: '+error.message,true);return;}await sb!.from('hub_project_activity').insert({project_id:project.id,activity_type:'milestone',title:'Hito añadido: '+titleValue,details:details,actor_id:state.user.id});await loadData();openProjectDossier(project);close();toast('Hito incorporado al cronograma.');};
+ milestonePanel.append(milestoneForm);
+ const milestones=state.milestones.filter(x=>x.project_id===project.id).sort((a,b)=>(a.due_on||'').localeCompare(b.due_on||''));
+ if(!milestones.length)milestonePanel.append(node('p','hub-muted','Todavía no hay hitos definidos.'));
+ milestones.forEach(m=>{const row=node('div','hub-priority-item',node('div','',node('strong','',m.title),node('small','',date(m.due_on)+' · '+(m.description||''))));const select=el('select','hub-filter') as HTMLSelectElement;[['pending','Pendiente'],['in_progress','En proceso'],['completed','Completado'],['cancelled','Cancelado']].forEach(([v,l])=>{const o=el('option','',l);o.value=v;select.append(o)});select.value=m.status;select.onchange=async()=>{const {error}=await sb!.from('hub_project_milestones').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',m.id);if(error){toast(error.message,true);return;}await sb!.from('hub_project_activity').insert({project_id:project.id,activity_type:'milestone',title:'Hito actualizado: '+m.title,details:'Nuevo estado: '+statusLabel(select.value),actor_id:state.user.id});await loadData();close();openProjectDossier(project);};row.append(select,button('Eliminar',async()=>{if(!window.confirm('¿Eliminar este hito del cronograma?'))return;const {error}=await sb!.from('hub_project_milestones').delete().eq('id',m.id);if(error){toast(error.message,true);return;}await sb!.from('hub_project_activity').insert({project_id:project.id,activity_type:'milestone',title:'Hito eliminado: '+m.title,actor_id:state.user.id});await loadData();close();openProjectDossier(project);},'hub-btn danger'));milestonePanel.append(row);});
+ const history=node('section','hub-card hub-panel',node('div','hub-panel-head',node('h3','','Historial y bitácora')));
+ const noteForm=el('form','hub-form-grid');const noteTitle=field('Registrar actividad','activity_title','text',true);const noteDetails=field('Detalle / observación','activity_details','textarea');const saveNote=button('Guardar en bitácora',()=>noteForm.requestSubmit(),'hub-btn primary');noteForm.append(noteTitle,noteDetails,saveNote);noteForm.onsubmit=async e=>{e.preventDefault();const titleValue=(noteTitle.querySelector('input') as HTMLInputElement).value.trim();const details=(noteDetails.querySelector('textarea') as HTMLTextAreaElement).value.trim();if(!titleValue)return;const {error}=await sb!.from('hub_project_activity').insert({project_id:project.id,activity_type:'note',title:titleValue,details,actor_id:state.user.id});if(error){toast('No se pudo guardar la actividad: '+error.message,true);return;}await loadData();close();openProjectDossier(project);toast('Actividad registrada.');};
+ history.append(noteForm);
+ const logs=state.projectActivity.filter(x=>x.project_id===project.id).sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime());
+ logs.forEach(x=>history.append(node('div','hub-priority-item',node('div','',node('strong','',x.title),node('small','',new Date(x.created_at).toLocaleString('es-PE')+' · '+(x.details||'')))));
+ if(!logs.length)history.append(node('p','hub-muted','Sin movimientos registrados en la bitácora.'));
+ const linked=node('section','hub-card hub-panel',node('div','hub-panel-head',node('h3','','Registros vinculados')));
+ linked.append(node('p','hub-muted',relatedTasks.length+' tareas · '+relatedQuotes.length+' cotizaciones del cliente/oportunidad · '+relatedContracts.length+' contratos · '+transactions.length+' movimientos financieros'));
+ const footer=node('div','hub-actions',button('Editar proyecto',()=>{close();openForm('project',project)},'hub-btn'),button(project.is_archived?'Restaurar proyecto':'Archivar proyecto',async()=>{const next=!project.is_archived;const {error}=await sb!.from('hub_projects').update({is_archived:next,updated_at:new Date().toISOString()}).eq('id',project.id);if(error){toast(error.message,true);return;}await sb!.from('hub_project_activity').insert({project_id:project.id,activity_type:next?'archive':'restore',title:next?'Proyecto archivado':'Proyecto restaurado',actor_id:state.user.id});await loadData();close();renderProjects();toast(next?'Proyecto archivado.':'Proyecto restaurado.');},'hub-btn primary'));
+ modal.append(info,docs,milestonePanel,history,linked,footer);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});overlay.append(modal);document.body.append(overlay);
 }
 function renderTasks(){const c=document.getElementById('hub-content')!;c.replaceChildren(title('Tareas','Seguimiento operativo: responsable, prioridad, estado y fecha límite.'));const pending=state.tasks.filter(t=>!['done','cancelled'].includes(t.status)).length;const overdue=state.tasks.filter(t=>t.due_at&&!['done','cancelled'].includes(t.status)&&new Date(t.due_at)<new Date()).length;const done=state.tasks.filter(t=>t.status==='done').length;const kpis=el('div','hub-kpis');kpis.append(kpi('TOTAL DE TAREAS',String(state.tasks.length),'Actividades registradas'),kpi('PENDIENTES',String(pending),'Por completar'),kpi('VENCIDAS',String(overdue),'Requieren atención'),kpi('COMPLETADAS',String(done),'Tareas terminadas'));c.append(kpis);const toolbar=el('div','hub-toolbar');const search=el('input','hub-filter') as HTMLInputElement;search.placeholder='⌕  Buscar tarea o proyecto';const filter=el('select','hub-filter') as HTMLSelectElement;[['','Todos los estados'],['pending','Pendiente'],['in_progress','En proceso'],['review','En revisión'],['done','Completada'],['cancelled','Cancelada']].forEach(([v,l])=>{const o=el('option','',l);o.value=v;filter.append(o);});toolbar.append(search,filter,button('+ Nueva tarea',()=>openForm('task'),'hub-btn primary'));c.append(toolbar);const grid=el('div','hub-task-grid');const draw=()=>{const q=search.value.trim().toLowerCase();const rows=state.tasks.filter(t=>(!filter.value||t.status===filter.value)&&[t.title,t.description,state.projects.find(p=>p.id===t.project_id)?.title].join(' ').toLowerCase().includes(q));grid.replaceChildren();if(!rows.length){grid.append(el('div','hub-empty','No hay tareas para este filtro.'));return;}rows.forEach(t=>{const project=state.projects.find(p=>p.id===t.project_id);const client=state.clients.find(x=>x.id===t.client_id);const overdue=t.due_at&&!['done','cancelled'].includes(t.status)&&new Date(t.due_at)<new Date();const card=el('article','hub-card hub-task-card');const top=node('div','hub-task-top',node('span','hub-task-priority priority-'+t.priority,String(({low:'Prioridad baja',normal:'Prioridad normal',high:'Prioridad alta',urgent:'Urgente'} as Row)[t.priority]||t.priority)),statusPill(t.status));card.append(top,node('h3','',t.title),node('p','hub-muted',project?.title||'Tarea general'));if(t.description)card.append(node('p','hub-task-description',t.description));if(client)card.append(node('small','hub-muted','Cliente: '+client.full_name));const meta=node('div','hub-task-meta',node('span','',t.due_at?'Vence '+new Date(t.due_at).toLocaleDateString('es-PE'):'Sin fecha límite'),node('span',overdue?'hub-task-overdue':'hub-muted',overdue?'Vencida':''));card.append(meta);const change=el('select','hub-filter hub-task-status') as HTMLSelectElement;[['pending','Pendiente'],['in_progress','En proceso'],['review','En revisión'],['done','Completada'],['cancelled','Cancelada']].forEach(([v,l])=>{const o=el('option','',l);o.value=v;change.append(o);});change.value=t.status;change.setAttribute('aria-label','Cambiar estado de '+t.title);change.onchange=async()=>{const next=change.value;change.disabled=true;const {error}=await sb!.from('hub_tasks').update({status:next}).eq('id',t.id);if(error){change.value=t.status;change.disabled=false;toast('No se pudo actualizar el estado: '+error.message,true);return;}t.status=next;toast('Estado actualizado.');renderTasks();};const actions=el('div','hub-actions');actions.append(button('Editar tarea',()=>openForm('task',t),'hub-btn primary'),button('🗑 Eliminar',async()=>{
  if(!window.confirm('¿Eliminar la tarea "'+t.title+'"?'))return;
