@@ -14,7 +14,7 @@ const nav = [
  {label:'OPERACIONES',items:[['projects','⌂','Proyectos'],['tasks','☷','Tareas'],['templates','▤','Plantillas de tareas'],['agenda','▦','Agenda']]},
  {label:'COMERCIAL',items:[['quotes','▤','Cotizaciones'],['contracts','▣','Contratos']]},
  {label:'FINANZAS',items:[['finance','◈','Ingresos y egresos'],['recurring','◷','Pagos fijos']] },
- {label:'CRECIMIENTO',items:[['marketing','◉','Marketing'],['reports','▥','Reportes']]},{label:'SISTEMA',items:[['adminsite','◇','Administración del sitio'],['team','♧','Equipo y permisos']]}
+ {label:'CRECIMIENTO',items:[['reports','▥','Reportes']]},{label:'SISTEMA',items:[['adminsite','◇','Administración del sitio'],['team','♧','Equipo y permisos']]}
 ] as const;
 
 const viewPermission:Record<string,string[]>={dashboard:['hub.dashboard','dashboard.read'],inbox:['hub.whatsapp.read','leads.read'],clients:['hub.clients.read'],sales:['hub.sales.manage'],projects:['hub.projects.read'],tasks:['hub.tasks.manage'],agenda:['appointments.manage','hub.tasks.manage'],templates:['hub.tasks.manage'],recurring:['hub.finance.read'],quotes:['hub.sales.manage'],contracts:['hub.sales.manage'],finance:['hub.finance.read'],marketing:['posts.manage','seo.manage'],reports:['analytics.read','dashboard.read'],adminsite:['cms.read'],team:['users.manage']};
