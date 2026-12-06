@@ -421,7 +421,7 @@ function renderSales(){
  const reasons=lost.map(o=>o.lost_reason).filter(Boolean);if(reasons.length)results.append(node('p','hub-muted','Motivos registrados: '+reasons.join(' · ')));
  c.append(results);
 }
-function renderQuotes(){const c=document.getElementById('hub-content')!;renderQuoteBuilder(c,state.quotes,state.clients,state.serviceOptions,sb,async()=>{await loadData();renderQuotes();toast('Cotización guardada correctamente.');},button);}
+function renderQuotes(){const c=document.getElementById('hub-content')!;(window as any).__acromaContracts=state.contracts;renderQuoteBuilder(c,state.quotes,state.clients,state.serviceOptions,sb,async()=>{await loadData();renderQuotes();toast('Cotizaciones actualizadas correctamente.');},button);}
 async function sendContractForSignature(contract:Row,client:Row,project:Row){
  if(!sb||!state.user){toast('Inicia sesión para enviar contratos.',true);return;}
  if(!client?.id){toast('El contrato necesita un cliente registrado.',true);return;}
