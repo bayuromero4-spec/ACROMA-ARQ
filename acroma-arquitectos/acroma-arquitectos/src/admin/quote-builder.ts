@@ -18,7 +18,22 @@ function documentQuote(q:QuoteRow,items:QuoteItem[],client:QuoteRow,taxRate:numb
 }
 export function renderQuoteBuilder(container:HTMLElement,quotes:QuoteRow[],clients:QuoteRow[],services:QuoteRow[],sb:any,afterSave:()=>Promise<void>,button:(label:string,action:()=>void,cls?:string)=>HTMLButtonElement){
  container.replaceChildren();const historyCache:Record<string,QuoteRow[]>={};
- const root=make('div','hub-quote-module');const heading=make('div','hub-title-row');heading.append(make('div','','Cotizaciones'));root.append(heading);
+ const root=make('div','hub-quote-module');const style=document.createElement('style');style.textContent=`
+.hub-quote-module{display:flex;flex-direction:column;gap:22px;min-width:0}
+.hub-quote-module .hub-title-row{margin:0 0 2px}
+.hub-quote-module .hub-title-row h1,.hub-quote-module .hub-title-row h2{color:var(--hub-text,#172338)}
+.hub-quote-module .hub-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
+.hub-quote-module .hub-kpi-grid>.hub-card{margin:0!important;padding:20px!important;min-width:0;border-radius:18px}
+.hub-quote-module .hub-kpi-grid strong{display:block;margin-top:8px;font-size:clamp(20px,2vw,27px);line-height:1.2}
+.hub-quote-module .hub-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+.hub-quote-module .hub-toolbar .hub-input{flex:1 1 280px;min-width:0;width:100%;max-width:none;box-sizing:border-box;padding:13px 15px;border:1px solid #d9dee7;border-radius:12px;font:inherit}
+.hub-quote-module .hub-toolbar .hub-filter{flex:0 1 220px;min-width:170px;max-width:100%;box-sizing:border-box;padding:13px 15px;border-radius:12px}
+.hub-quote-module .hub-toolbar .hub-btn{flex:0 0 auto;min-height:48px;padding:12px 18px}
+.hub-quote-module .hub-table-wrap{margin-top:0;overflow-x:auto}
+.hub-quote-module .hub-table{min-width:760px}
+@media(max-width:900px){.hub-quote-module .hub-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hub-quote-module{gap:18px}}
+@media(max-width:520px){.hub-quote-module{gap:16px}.hub-quote-module .hub-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hub-quote-module .hub-kpi-grid>.hub-card{padding:15px!important;border-radius:15px}.hub-quote-module .hub-kpi-grid strong{font-size:19px}.hub-quote-module .hub-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.hub-quote-module .hub-toolbar .hub-input,.hub-quote-module .hub-toolbar .hub-filter,.hub-quote-module .hub-toolbar .hub-btn{width:100%;min-width:0;max-width:none;box-sizing:border-box}.hub-quote-module .hub-toolbar .hub-btn{justify-content:center}.hub-quote-module .hub-title-row{padding-bottom:2px}}
+`;root.append(style);const heading=make('div','hub-title-row');heading.append(make('div','','Cotizaciones'));root.append(heading);
  const all=quotes.map(q=>({...q,total:Number(q.total??(Number(q.subtotal||0)+Number(q.tax||0)))}));
  const stats=make('div','hub-kpi-grid');const count=(fn:(q:QuoteRow)=>boolean)=>all.filter(fn).length;
  const value=(fn:(q:QuoteRow)=>boolean)=>all.filter(fn).reduce((s,q)=>s+Number(q.total||0),0);
