@@ -239,7 +239,7 @@ function renderProjects(){
    actions.append(button(tour?'Gestionar recorrido 360°':'Implementar recorrido 360°',()=>open360Workspace(p.id),'hub-btn'));
    if(tour?.status==='published')actions.append(button('Ver recorrido ↗',()=>window.open('/recorrido/?tour='+encodeURIComponent(tour.slug),'_blank','noopener,noreferrer'),'hub-btn'));
    if(mode==='published'&&pub?.slug)actions.append(button('Ver ficha web ↗',()=>window.open('/proyectos/ficha/?slug='+encodeURIComponent(pub.slug),'_blank','noopener,noreferrer'),'hub-btn'));
-   if(mode==='design')actions.append(button('Archivar proyecto',async()=>{
+   if(mode==='design'&&!p.is_archived)actions.append(button('Archivar proyecto',async()=>{
     if(!window.confirm('¿Archivar "'+p.title+'"? Se conservarán sus tareas, contratos, cotizaciones, movimientos, documentos y publicaciones.'))return;
     const {error}=await sb!.from('hub_projects').update({is_archived:true,updated_at:new Date().toISOString()}).eq('id',p.id);
     if(error){toast('No se pudo archivar: '+error.message,true);return;}
