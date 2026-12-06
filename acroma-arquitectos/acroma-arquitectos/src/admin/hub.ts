@@ -306,7 +306,7 @@ function renderSales(){
    card.addEventListener('dragstart',e=>{e.dataTransfer?.setData('text/plain',o.id);if(e.dataTransfer)e.dataTransfer.effectAllowed='move';});
    card.append(node('strong','',o.title),node('small','',client?.full_name||'Cliente no disponible'),node('b','',money(o.estimated_value)),node('small','',o.service_line||'Servicio sin definir'),node('small','',o.next_follow_up?'Próximo paso: '+date(o.next_follow_up):'Sin próxima acción'));
    const actions=el('div','hub-sales-card-actions');actions.append(button('Editar',()=>openForm('opportunity',o),'hub-btn'));
-   if(!['won','lost'].includes(o.stage))actions.append(button('Crear cotización',()=>openForm('quote',null),'hub-btn'));
+   if(!['won','lost'].includes(o.stage))actions.append(button('Crear cotización',()=>{openForm('quote');const modal=document.querySelector('.hub-modal');const set=(name:string,value:string)=>{const input=modal?.querySelector('[name="'+name+'"]') as HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement|null;if(input)input.value=value;};set('opportunity_id',o.id);set('client_id',o.client_id||'');set('title',o.title);},'hub-btn'));
    card.append(actions);stack.append(card);
   });
   if(!rows.length)stack.append(node('div','hub-empty','Sin oportunidades'));
