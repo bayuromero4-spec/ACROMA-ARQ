@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 64 64">
-<rect width="64" height="64" rx="13" fill="#1F2A44"/>
-<path d="M8 42 24 11h16l16 31-12-7-12-21-12 21z" fill="#C6A75E"/>
-<path d="M8 48 32 31l24 17H46L32 39 18 48z" fill="#fff"/>
-<path d="M14 53h36L42 42l-10-7-10 7z" fill="#fff"/>
-<path d="M27 43h10v10H27z" fill="#1F2A44"/>
-<path d="M8 54h48" stroke="#C6A75E" stroke-width="2" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="192" height="192" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#fff"/><image x="0" y="0" width="64" height="64" preserveAspectRatio="xMidYMid meet" href="/assets/acroma-logo.png" xlink:href="/assets/acroma-logo.png"/></svg>
