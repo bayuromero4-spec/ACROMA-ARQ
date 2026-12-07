@@ -244,3 +244,23 @@ html{color-scheme:dark}
 .hub-profile-dropdown-item:hover{background:#f4f5f7;}
 .hub-profile-dropdown-item.danger{color:#a43b37;}
 @media(max-width:640px){.hub-profile-dropdown{right:0;}}
+
+
+/* Refinamiento visual: tarjetas KPI claras y perfil legible */
+.hub-team-kpi{
+  background:linear-gradient(145deg,#fffefa 0%,#f5f1e8 100%)!important;
+  border:1px solid rgba(190,163,111,.28)!important;
+  box-shadow:0 10px 26px rgba(25,35,49,.055),inset 0 1px rgba(255,255,255,.95)!important;
+}
+.hub-team-kpi .hub-kpi-label{color:#7b8490!important;font-weight:750!important;letter-spacing:.12em!important}
+.hub-team-kpi .hub-kpi-value{color:#17243a!important;font-weight:750!important}
+.hub-team-kpi .hub-kpi-note{color:#7a8490!important}
+.hub-team-profile{
+  background:linear-gradient(110deg,#fffefa 0%,#f7f4ed 100%)!important;
+  border:1px solid rgba(190,163,111,.25)!important;
+  box-shadow:0 10px 28px rgba(25,35,49,.055)!important;
+}
+.hub-team-profile-info strong{color:#1c293d!important}
+.hub-team-profile-info small,.hub-team-profile-info p{color:#78818d!important}
+.hub-team-profile-actions .hub-btn:not(.primary){background:#fff!important;color:#344054!important;border:1px solid #d9dee5!important}
+.hub-team-profile-actions .hub-btn{box-shadow:0 4px 12px rgba(25,35,49,.06)!important}
