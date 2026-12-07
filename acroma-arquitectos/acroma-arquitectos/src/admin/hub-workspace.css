@@ -244,3 +244,49 @@ html{color-scheme:dark}
 .hub-profile-dropdown-item:hover{background:#f4f5f7;}
 .hub-profile-dropdown-item.danger{color:#a43b37;}
 @media(max-width:640px){.hub-profile-dropdown{right:0;}}
+
+
+/* Refinamiento visual: tarjetas KPI claras y perfil legible */
+.hub-team-kpi{
+  background:linear-gradient(145deg,#fffefa 0%,#f5f1e8 100%)!important;
+  border:1px solid rgba(190,163,111,.28)!important;
+  box-shadow:0 10px 26px rgba(25,35,49,.055),inset 0 1px rgba(255,255,255,.95)!important;
+}
+.hub-team-kpi .hub-kpi-label{color:#7b8490!important;font-weight:750!important;letter-spacing:.12em!important}
+.hub-team-kpi .hub-kpi-value{color:#17243a!important;font-weight:750!important}
+.hub-team-kpi .hub-kpi-note{color:#7a8490!important}
+.hub-team-profile{
+  background:linear-gradient(110deg,#fffefa 0%,#f7f4ed 100%)!important;
+  border:1px solid rgba(190,163,111,.25)!important;
+  box-shadow:0 10px 28px rgba(25,35,49,.055)!important;
+}
+.hub-team-profile-info strong{color:#1c293d!important}
+.hub-team-profile-info small,.hub-team-profile-info p{color:#78818d!important}
+.hub-team-profile-actions .hub-btn:not(.primary){background:#fff!important;color:#344054!important;border:1px solid #d9dee5!important}
+.hub-team-profile-actions .hub-btn{box-shadow:0 4px 12px rgba(25,35,49,.06)!important}
+
+
+/* Paleta ACROMA renovada: verde salvia, marfil y azul petróleo */
+.hub-team-profile{
+ background:linear-gradient(112deg,#f5f7f1 0%,#eef3ed 58%,#e8efeb 100%)!important;
+ border:1px solid #dce6dc!important;
+ box-shadow:0 12px 30px rgba(27,54,49,.07)!important;
+}
+.hub-team-profile-photo-button{position:relative;cursor:pointer;padding:0!important;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.hub-team-profile-photo-button:hover{transform:translateY(-2px);box-shadow:0 0 0 5px rgba(74,116,104,.12),0 12px 28px rgba(27,54,49,.14)!important}
+.hub-team-photo-overlay{position:absolute;inset:auto 0 0;padding:7px 3px;background:rgba(25,55,51,.82);color:#fff;font-size:9px;font-weight:750;letter-spacing:.03em;text-align:center;opacity:0;transition:opacity .2s ease}
+.hub-team-profile-photo-button:hover .hub-team-photo-overlay,.hub-team-profile-photo-button:focus-visible .hub-team-photo-overlay{opacity:1}
+.hub-team-profile-eyebrow{color:#668578!important}
+.hub-team-profile-info strong{color:#203a37!important}
+.hub-team-profile-info small,.hub-team-profile-info p{color:#74827c!important}
+.hub-team-profile-actions .hub-btn.primary{background:linear-gradient(135deg,#426f64,#31594f)!important;color:#fff!important;border:1px solid #31594f!important;box-shadow:0 7px 16px rgba(49,89,79,.18)!important}
+.hub-team-profile-actions .hub-btn:not(.primary){background:#fff!important;color:#38564e!important;border:1px solid #cbd9d0!important}
+.hub-team-kpis .hub-kpi{
+ background:linear-gradient(145deg,#ffffff 0%,#f1f5f0 100%)!important;
+ border:1px solid #dce6dc!important;
+ box-shadow:0 9px 24px rgba(27,54,49,.055)!important;
+}
+.hub-team-kpis .hub-kpi-label{color:#73837c!important;font-weight:750!important;letter-spacing:.12em!important}
+.hub-team-kpis .hub-kpi-value{color:#24433d!important;font-weight:760!important}
+.hub-team-kpis .hub-kpi-note{color:#7b8982!important}
+@media(hover:none){.hub-team-photo-overlay{opacity:1}}
