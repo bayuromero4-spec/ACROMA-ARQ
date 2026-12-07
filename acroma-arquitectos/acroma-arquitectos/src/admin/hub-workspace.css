@@ -128,3 +128,20 @@ html{color-scheme:dark}
 .hub-documents-empty{grid-column:1/-1;padding:36px!important;text-align:center;border-radius:18px!important}
 @media(max-width:1050px){.hub-documents-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.hub-documents-board{grid-template-columns:1fr}.hub-document-card{padding:15px!important}.hub-document-actions .hub-btn{flex:1}}
+
+
+/* ACROMA Team & Access Control */
+.hub-team-list{display:grid;gap:10px;margin-top:16px}
+.hub-team-row{display:grid;grid-template-columns:minmax(180px,1fr) auto minmax(190px,260px);gap:14px;align-items:center;padding:14px;border:1px solid var(--acw-line);border-radius:14px;background:rgba(255,255,255,.025)}
+.hub-team-person{display:grid;gap:5px;min-width:0}.hub-team-person strong{overflow-wrap:anywhere}.hub-team-person small,.hub-team-audit-row small{color:var(--acw-muted);font-size:11px}
+.hub-team-actions{display:flex;gap:8px;align-items:center}.hub-team-actions .hub-input{min-width:130px}
+.hub-team-filters,.hub-team-role-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.hub-team-filters .hub-input{max-width:300px}
+.hub-permission-matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.hub-permission-group{padding:14px;border:1px solid var(--acw-line);border-radius:14px;background:rgba(255,255,255,.025)}
+.hub-permission-group h4{font-size:10px;letter-spacing:.14em;color:var(--acw-gold);margin:0 0 10px}
+.hub-permission-item{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;border-top:1px solid var(--acw-line);cursor:pointer}
+.hub-permission-item input{accent-color:var(--acw-gold);margin-top:3px}
+.hub-permission-item span{display:grid;gap:3px}.hub-permission-item strong{font-size:12px}.hub-permission-item small{font-size:10px;color:var(--acw-muted)}
+.hub-team-audit{display:grid;gap:0}.hub-team-audit-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--acw-line)}
+@media(max-width:760px){.hub-team-row{grid-template-columns:1fr;gap:10px}.hub-team-actions{flex-wrap:wrap}.hub-permission-matrix{grid-template-columns:1fr}.hub-team-actions .hub-input{flex:1}}
