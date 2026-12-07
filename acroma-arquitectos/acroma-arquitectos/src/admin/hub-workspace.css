@@ -290,3 +290,68 @@ html{color-scheme:dark}
 .hub-team-kpis .hub-kpi-value{color:#24433d!important;font-weight:760!important}
 .hub-team-kpis .hub-kpi-note{color:#7b8982!important}
 @media(hover:none){.hub-team-photo-overlay{opacity:1}}
+
+
+/* ACROMA Hub — composición editorial, tarjetas separadas y perfil editable */
+.hub-team-page{--team-ink:#263b39;--team-muted:#788783;--team-sage:#557c70;--team-line:#e3e9e4;}
+.hub-team-page .hub-team-profile{
+ display:grid!important;grid-template-columns:88px minmax(0,1fr) auto!important;
+ align-items:center!important;gap:22px!important;margin:18px 0 22px!important;padding:25px 28px!important;
+ border:1px solid #e1e8e1!important;border-radius:22px!important;
+ background:linear-gradient(115deg,#fbfcf8 0%,#f0f5ef 100%)!important;
+ box-shadow:0 12px 32px rgba(37,62,54,.055)!important;
+}
+.hub-team-page .hub-team-profile-photo{width:88px!important;height:88px!important;border:3px solid #fff!important;background:#e7eee7!important;box-shadow:0 0 0 1px #d7e2d8,0 8px 22px rgba(38,68,57,.12)!important}
+.hub-team-page .hub-team-profile-initials{color:#45675d!important}
+.hub-team-page .hub-team-profile-info{gap:6px!important}
+.hub-team-page .hub-team-profile-info strong{color:#253b37!important;font-size:19px!important}
+.hub-team-page .hub-team-profile-info small,.hub-team-page .hub-team-profile-info p{color:#788783!important}
+.hub-team-page .hub-team-profile-eyebrow{color:#668579!important}
+.hub-team-page .hub-team-profile-actions{gap:9px!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+.hub-team-page .hub-team-profile-actions .hub-btn.primary,.hub-team-page .hub-profile-edit-actions .hub-btn.primary{background:#52786d!important;border:1px solid #52786d!important;color:#fff!important;box-shadow:0 6px 16px rgba(54,94,81,.15)!important}
+.hub-team-page .hub-team-profile-actions .hub-btn:not(.primary){background:#fff!important;color:#4b655d!important;border:1px solid #d7e1da!important}
+.hub-team-page .hub-team-kpis{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:18px!important;margin:0 0 22px!important;
+}
+.hub-team-page .hub-team-kpis .hub-kpi{
+ min-width:0!important;min-height:145px!important;padding:22px 23px!important;
+ border:1px solid #e2e9e3!important;border-radius:19px!important;
+ background:linear-gradient(150deg,#fff 0%,#f5f8f4 100%)!important;
+ box-shadow:0 8px 24px rgba(37,62,54,.055)!important;
+}
+.hub-team-page .hub-team-kpis .hub-kpi:after{border-color:rgba(83,125,110,.13)!important;box-shadow:0 0 0 12px rgba(83,125,110,.025),0 0 0 25px rgba(83,125,110,.018)!important}
+.hub-team-page .hub-team-kpis .hub-kpi-label{color:#7b8984!important;font-size:10px!important;letter-spacing:.12em!important}
+.hub-team-page .hub-team-kpis .hub-kpi-value{color:#31574d!important;font-size:36px!important;margin:17px 0 6px!important}
+.hub-team-page .hub-team-kpis .hub-kpi-note{color:#82908a!important}
+.hub-team-profile-editor{margin:0 0 22px!important;padding:25px 28px!important;border:1px solid #e3e9e4!important;border-radius:21px!important;background:#fff!important;box-shadow:0 8px 24px rgba(37,62,54,.045)!important}
+.hub-team-profile-editor .hub-panel-head{margin-bottom:18px!important}
+.hub-team-profile-editor .hub-panel-head h3{color:#293d39!important}
+.hub-team-profile-editor .hub-panel-head p{color:#7d8984!important}
+.hub-profile-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}
+.hub-profile-field{display:grid;gap:7px;min-width:0}
+.hub-profile-field>span{font-size:10px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:#82908a}
+.hub-profile-field .hub-input{width:100%;min-height:44px;padding:10px 13px!important;border:1px solid #e0e7e1!important;border-radius:11px!important;background:#fbfcfa!important;color:#30443e!important;box-shadow:none!important}
+.hub-profile-field .hub-input:focus{border-color:#8eaa9d!important;outline:3px solid rgba(99,143,123,.12)}
+.hub-profile-field .hub-input:disabled{background:#f0f3ef!important;color:#929d97!important;cursor:not-allowed}
+.hub-profile-edit-actions{display:flex;justify-content:flex-end;margin-top:18px}
+.hub-team-page .hub-team-invite{
+ background:linear-gradient(120deg,#fbfcf9,#f2f6f1)!important;
+ border:1px solid #e1e9e2!important;box-shadow:0 8px 24px rgba(37,62,54,.045)!important;
+}
+.hub-team-page .hub-team-invite:before{border-color:rgba(83,125,110,.12)!important;box-shadow:0 0 0 22px rgba(83,125,110,.025),0 0 0 48px rgba(83,125,110,.018)!important}
+.hub-team-page .hub-team-invite .hub-field label{color:#7c8c84!important}
+.hub-team-page .hub-team-invite .hub-panel-head h3{color:#293d39!important}
+.hub-team-page .hub-team-invite .hub-panel-head p{color:#7d8984!important}
+.hub-team-page .hub-panel{border-radius:20px!important}
+.hub-team-page .hub-team-members{margin-top:22px!important}
+@media(max-width:900px){.hub-team-page .hub-team-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}}
+@media(max-width:650px){
+ .hub-team-page .hub-team-profile{grid-template-columns:64px minmax(0,1fr)!important;gap:14px!important;padding:18px!important}
+ .hub-team-page .hub-team-profile-photo{width:64px!important;height:64px!important}
+ .hub-team-page .hub-team-profile-actions{grid-column:1/-1!important;justify-content:flex-start!important}
+ .hub-team-page .hub-team-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+ .hub-team-page .hub-team-kpis .hub-kpi{min-height:125px!important;padding:16px!important}
+ .hub-profile-edit-grid{grid-template-columns:1fr}
+ .hub-team-profile-editor{padding:19px!important}
+}
