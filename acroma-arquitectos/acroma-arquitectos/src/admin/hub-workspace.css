@@ -109,3 +109,22 @@ html{color-scheme:dark}
 .hub-contract-meta>strong{font-size:15px;color:var(--hub-text,#f5f7fb)}
 .hub-contract-meta small{width:100%}
 @media(max-width:760px){.hub-contract-row{grid-template-columns:1fr;gap:12px}.hub-contract-row .hub-actions{display:flex;flex-wrap:wrap}.hub-contract-row .hub-actions .hub-btn{flex:1}}
+
+
+/* ACROMA Documents library */
+.hub-documents-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.hub-document-card{padding:18px!important;border-radius:18px!important;min-width:0}
+.hub-document-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.hub-document-icon{display:grid;place-items:center;min-width:38px;height:38px;padding:0 7px;border-radius:12px;background:rgba(215,184,121,.13);color:#e3c98e;font-size:11px;font-weight:850}
+.hub-document-category,.hub-document-live,.hub-document-archived{font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:#b9c5d4}
+.hub-document-live{color:#9ed5b0}.hub-document-archived{color:#e5bb83}
+.hub-document-name{font-size:16px;line-height:1.35;color:#f2f5f9;margin:0 0 7px;overflow-wrap:anywhere}
+.hub-document-description{font-size:12px;line-height:1.5;color:#9eacbf;min-height:36px;margin:0 0 13px}
+.hub-document-relations{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.hub-document-relations span{font-size:10px;color:#c8d2df;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);padding:5px 7px;border-radius:8px}
+.hub-document-meta{display:flex;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);color:#91a0b3;font-size:10px}
+.hub-document-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px}
+.hub-file-replace{position:relative;overflow:hidden;cursor:pointer}.hub-file-replace input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.hub-documents-empty{grid-column:1/-1;padding:36px!important;text-align:center;border-radius:18px!important}
+@media(max-width:1050px){.hub-documents-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.hub-documents-board{grid-template-columns:1fr}.hub-document-card{padding:15px!important}.hub-document-actions .hub-btn{flex:1}}
