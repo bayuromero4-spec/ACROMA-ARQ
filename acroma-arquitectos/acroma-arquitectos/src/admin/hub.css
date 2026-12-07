@@ -281,3 +281,17 @@
 .hub-notification-actions{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}.hub-btn-small{padding:6px 9px;font-size:9px}
 .hub-dashboard-notifications{margin:0 0 18px;padding:17px}.hub-dashboard-notification-list{display:grid;gap:6px;margin:10px 0}.hub-dashboard-notification{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:10px;border:1px solid #e9edf2;border-radius:10px;background:#fff;cursor:pointer}.hub-dashboard-notification strong{display:block;font-size:11px;color:#34465e}.hub-dashboard-notification small{display:block;margin-top:3px;font-size:10px;color:#8290a1}.hub-dashboard-notification.is-read{opacity:.6}
 @media(max-width:600px){.hub-notification-panel{position:fixed;top:72px;right:12px;left:12px;width:auto;max-height:calc(100dvh - 92px)}.hub-top-actions{gap:7px}.hub-search{display:none}}
+
+
+/* Identidad visual ACROMA: logotipo en acceso y navegación */
+.hub-brand{align-items:center;gap:11px;padding:2px 8px 20px}
+.hub-brand-logo{display:block;width:48px;height:48px;object-fit:contain;flex:none;border-radius:10px;background:#fff;padding:3px}
+.hub-login{background:radial-gradient(ellipse at 50% 18%,rgba(198,167,94,.18),transparent 44%),linear-gradient(145deg,#f8f6f0 0%,#e9edf3 100%)}
+.hub-login-card{width:min(440px,100%);padding:38px 36px;background:rgba(255,255,255,.9);border:1px solid rgba(198,167,94,.28);box-shadow:0 28px 80px rgba(16,28,50,.16);backdrop-filter:blur(18px)}
+.hub-login-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 auto 24px;text-align:center}
+.hub-login-logo{display:block;width:min(210px,72%);height:168px;object-fit:contain;object-position:center;background:#fff;border-radius:14px}
+.hub-login-brand span{font:800 10px Manrope,sans-serif;letter-spacing:.24em;color:#b18b51}
+.hub-login-card h1{text-align:center;margin:0 0 8px;font-size:24px}
+.hub-login-card>p{text-align:center;margin:0 0 24px}
+.hub-login-card .hub-field{margin-top:13px}
+@media(max-width:720px){.hub-brand-logo{width:44px;height:44px}.hub-login-card{padding:30px 24px}.hub-login-logo{height:145px}}
