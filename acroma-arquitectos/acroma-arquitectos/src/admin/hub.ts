@@ -60,6 +60,11 @@ function kpi(label:string,value:string,note:string){return node('article','hub-c
 function renderDashboard(){
  const c=document.getElementById('hub-content')!;
  c.replaceChildren(title('Dashboard','Centro de control del estudio: actividad, compromisos y resultados.'));
+ const notif=el('section','hub-card hub-dashboard-notifications');notif.append(node('div','hub-panel-head',node('h3','','Centro de alertas'),node('span','hub-muted',state.notifications.filter(n=>!n.read_at).length+' sin leer')));
+ const notifList=el('div','hub-dashboard-notification-list');
+ state.notifications.slice(0,5).forEach(n=>{const item=button('',async()=>{if(!n.read_at)await setNotificationState(n.id,'read_at',new Date().toISOString());state.view=n.href||'dashboard';render();},'hub-dashboard-notification'+(n.read_at?' is-read':''));item.append(node('span','hub-notification-dot '+(n.priority||'normal')),node('span','',node('strong','',n.title),node('small','',n.message)));notifList.append(item);});
+ if(!state.notifications.length)notifList.append(node('div','hub-empty','Sin alertas activas por ahora.'));
+ notif.append(notifList);c.append(notif);
  const today=new Date(); const startToday=new Date(today.getFullYear(),today.getMonth(),today.getDate());
  const monthStart=new Date(today.getFullYear(),today.getMonth(),1);
  const monthEnd=new Date(today.getFullYear(),today.getMonth()+1,1);
