@@ -212,3 +212,35 @@ html{color-scheme:dark}
  .hub-permission-matrix{grid-template-columns:1fr!important}
 }
 @media(prefers-reduced-motion:reduce){.hub-team-row,.hub-team-page .hub-btn{transition:none!important}}
+
+
+/* ACROMA · Team profile photography */
+.hub-team-profile{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:18px;padding:20px 23px!important;margin-top:16px!important;background:linear-gradient(110deg,rgba(30,46,66,.98),rgba(16,27,42,.98))!important;border:1px solid rgba(217,189,131,.16)!important}
+.hub-team-profile-photo{width:76px;height:76px;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:2px solid rgba(217,189,131,.58);background:linear-gradient(145deg,rgba(217,189,131,.22),rgba(217,189,131,.06));box-shadow:0 0 0 6px rgba(217,189,131,.055),0 8px 24px rgba(0,0,0,.2)}
+.hub-team-profile-photo img{width:100%;height:100%;object-fit:cover}
+.hub-team-profile-initials{font-size:23px;font-weight:750;letter-spacing:-.05em;color:#ead5a6}
+.hub-team-profile-info{display:grid;gap:4px;min-width:0}
+.hub-team-profile-eyebrow{font-size:9px;font-weight:800;letter-spacing:.16em;color:#d9bd83}
+.hub-team-profile-info strong{font-size:17px;font-weight:650;letter-spacing:-.025em}
+.hub-team-profile-info small{font-size:11px;color:var(--acw-muted);overflow-wrap:anywhere}
+.hub-team-profile-info p{font-size:11px;margin:3px 0 0!important}
+.hub-team-profile-actions{display:flex;align-items:center;gap:8px}
+.hub-team-photo-input{display:none!important}
+.hub-team-profile-actions .hub-btn{min-height:40px;border-radius:10px!important;white-space:nowrap}
+.hub-team-avatar-image{display:block;flex:0 0 36px;width:36px;height:36px;object-fit:cover;border-radius:50%;border:1px solid rgba(217,189,131,.4);box-shadow:0 0 0 3px rgba(217,189,131,.06)}
+@media(max-width:760px){.hub-team-profile{grid-template-columns:60px minmax(0,1fr);gap:14px;padding:16px!important}.hub-team-profile-photo{width:60px;height:60px}.hub-team-profile-actions{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap}.hub-team-profile-actions .hub-btn{flex:1}}
+
+
+/* ACROMA profile menu and account avatar */
+.hub-profile-menu-wrap{position:relative;display:flex;align-items:center;}
+.hub-profile-trigger{position:relative;display:grid;place-items:center;overflow:hidden;cursor:pointer;border:0;padding:0;}
+.hub-top-avatar-image{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit;}
+.hub-profile-dropdown{position:absolute;z-index:1000;top:calc(100% + 12px);right:0;width:min(290px,calc(100vw - 32px));padding:10px;border:1px solid rgba(20,32,52,.12);border-radius:16px;background:#fff;box-shadow:0 18px 50px rgba(12,24,42,.18);}
+.hub-profile-dropdown[hidden]{display:none!important;}
+.hub-profile-dropdown-user{display:flex;flex-direction:column;gap:5px;padding:12px 12px 14px;border-bottom:1px solid rgba(20,32,52,.1);margin-bottom:7px;min-width:0;}
+.hub-profile-dropdown-user strong{font-size:13px;color:#17243a;overflow-wrap:anywhere;}
+.hub-profile-dropdown-user small{font-size:11px;color:#7b8491;overflow-wrap:anywhere;}
+.hub-profile-dropdown-item{width:100%;display:flex;align-items:center;text-align:left;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#253148;font:inherit;font-size:13px;cursor:pointer;}
+.hub-profile-dropdown-item:hover{background:#f4f5f7;}
+.hub-profile-dropdown-item.danger{color:#a43b37;}
+@media(max-width:640px){.hub-profile-dropdown{right:0;}}
