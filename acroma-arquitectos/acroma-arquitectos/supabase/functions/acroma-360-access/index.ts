@@ -76,6 +76,7 @@ Deno.serve(async (req) => {
       return data.signedUrl;
     };
 
+    const signedCover = tour.cover_url ? await sign(tour.cover_url, "acroma-360-private") : "";
     const signedScenes = await Promise.all((scenes || []).map(async (scene) => {
       const panorama = await sign(scene.panorama_url, "acroma-360-private");
       const gallery = await Promise.all((scene.gallery_urls || []).map((item: string) =>
@@ -90,7 +91,7 @@ Deno.serve(async (req) => {
     await admin.from("hub_project_tour_access_links")
       .update({ last_used_at: new Date().toISOString() }).eq("id", access.id);
 
-    return json({ tour, scenes: signedScenes, plans: signedPlans, expires_in: 900 });
+    return json({ tour: { ...tour, cover_url: signedCover }, scenes: signedScenes, plans: signedPlans, expires_in: 900 });
   } catch (error) {
     return json({ error: error instanceof Error ? error.message : "Error interno." }, 500);
   }
