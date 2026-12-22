@@ -129,6 +129,47 @@ html.hub-embedded .preview-info h3{font-family:'Barlow Condensed','Barlow',sans-
 @media(max-width:760px){.config-grid,.config-subgrid{grid-template-columns:1fr}.config-field-wide{grid-column:auto}.config-section{padding-top:14px}.config-actions{align-items:stretch;flex-direction:column}.config-actions .status{margin:0}}
 
 .linked-publication{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 15px;border:1px solid #dce8df;border-radius:12px;background:#f3f8f4;color:#245b40}.linked-publication strong{font-size:12px}.linked-publication span{font-size:12px;color:#62766a}.linked-publication a{margin-left:auto;color:#245b40;font-size:12px;font-weight:750;text-decoration:none}
+
+/* ACROMA editorial workspace · production editor */
+:root{--acroma-ivory:#f5f0e8;--acroma-paper:#fffdf9;--acroma-ink:#17263d;--acroma-gold:#c7a765}
+body{background:#eee8de;color:var(--acroma-ink)}
+.top{background:#132139}
+.wrap{max-width:1720px}
+.hero h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.04em;font-size:clamp(34px,3.4vw,48px)}
+.hero .muted{color:#7d756c}
+.layout{gap:18px}
+.steps{background:#14243b;border-color:#293a51;box-shadow:0 18px 44px #17263d1c}
+.step{color:#c3cbd5}
+.step small{color:#8996a8}
+.step.active{background:#f5f0e8;color:#17263d;box-shadow:inset 3px 0 #c7a765}
+.step.active .num{background:#c7a765;color:#14243b}
+.num{background:#293a51;color:#d5dce5}
+.side-bottom{border-color:#ffffff20}
+.panel,.preview-panel{background:#fffdf9;border-color:#e7dfd3;box-shadow:0 18px 48px #4c38200d}
+.panel{border-radius:4px 20px 20px 20px;position:relative;overflow:hidden}
+.panel:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#9b7841,#e2cf9d,#9b7841)}
+.panel h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(25px,2.4vw,32px)}
+.panel-head{border-color:#eee7dd}
+.panel-head .muted{color:#81786e}
+input,select,textarea{background:#fffdfa;border-color:#e5ddd2;border-radius:4px 12px 12px 12px}
+input:focus,select:focus,textarea:focus{border-color:#b9985c;box-shadow:0 0 0 4px #c7a76522}
+.btn.gold{background:#c7a765;color:#14243b}
+.btn.light{background:#f3eee6;color:#33445b}
+.notice{background:#f7f3ed;border-color:#e9e0d4;color:#71695f}
+.config-section{border-color:#e8dfd3}
+.config-section-icon{background:#17263d;color:#e0c783}
+.config-field input,.config-field select,.config-field textarea{background:#fffdfa;border-color:#e5ddd2;border-radius:4px 12px 12px 12px}
+.config-field input:focus,.config-field select:focus,.config-field textarea:focus{border-color:#b9985c;box-shadow:0 0 0 4px #c7a76522}
+.config-upload-field{background:#faf7f1;border-color:#cdbf9f}
+.config-actions{background:#f7f3ed;border-color:#e8dfd3}
+.preview-panel{border-radius:4px 20px 20px 20px}
+.preview-head{background:#fffdf9;border-color:#eee7dd}
+.preview-visual{background:linear-gradient(140deg,#24364c,#101d32)}
+.preview-info h3{font-family:Georgia,'Times New Roman',serif;font-weight:500}
+.preview-progress i span{background:linear-gradient(90deg,#a17d42,#e1c987)}
+.plan-card,.scene-card{background:#fffdfa;border-color:#e8e0d5}
+.plan-card:hover,.scene-card:hover{border-color:#c7a765;background:#fcf8f0}
+@media(max-width:760px){.panel,.preview-panel{border-radius:15px}.hero h1{font-size:34px}}
 </style></head>
 <body data-url={hasSupabase ? SUPABASE_URL : ''} data-key={hasSupabase ? SUPABASE_KEY : ''}>
 <header class="top"><div class="brand">ACROMA <b>360 EXPERIENCE</b></div><a href="/admin/hub">← Business Hub</a></header>
