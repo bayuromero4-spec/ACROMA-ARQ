@@ -255,7 +255,7 @@ function renderProjects(){
    actions.append(button(mode==='published'?'Editar ficha web':'Editar proyecto',()=>openForm('project',p),'hub-btn primary'));
    actions.append(button('Abrir expediente',()=>openProjectDossier(p),'hub-btn'));
    actions.append(button(tour?'Gestionar recorrido 360°':'Implementar recorrido 360°',()=>open360Workspace(p.id),'hub-btn'));
-   if(tour?.status==='published')actions.append(button('Ver recorrido ↗',()=>window.open('/recorrido/?tour='+encodeURIComponent(tour.slug),'_blank','noopener,noreferrer'),'hub-btn'));
+   if(tour?.status==='published'&&tour?.access_mode!=='private_link')actions.append(button('Ver recorrido ↗',()=>window.open('/recorrido/?tour='+encodeURIComponent(tour.slug),'_blank','noopener,noreferrer'),'hub-btn'));
    if(mode==='published'&&pub?.slug)actions.append(button('Ver ficha web ↗',()=>window.open('/proyectos/ficha/?slug='+encodeURIComponent(pub.slug),'_blank','noopener,noreferrer'),'hub-btn'));
    if(mode==='design'&&!p.is_archived)actions.append(button('Archivar proyecto',async()=>{
     if(!window.confirm('¿Archivar "'+p.title+'"? Se conservarán sus tareas, contratos, cotizaciones, movimientos, documentos y publicaciones.'))return;
